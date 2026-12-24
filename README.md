@@ -11,18 +11,175 @@ thermals on a glider, or drive the all-terrain rover. Light the five
 heliostats — one per biome — and their beams converge on the Solstice Ring
 floating over the steppe.
 
-Press START EXPEDITION on the title screen (orbiting Meridian Vale).
+PC main menu first: Continue / New Game / Options / Controls / Credits
+(orbiting Meridian Vale behind it). Esc or P pauses with help reopenable
+any time, F1 opens the controls guide. Options cover graphics quality,
+resolution scale, fullscreen, shadows, vegetation density, audio volumes,
+mouse sensitivity + invert Y, field of view and HUD/text scale; short
+tutorial prompts teach the first minutes and fade once learned. Camera is
+free third-person (drag to orbit a full 360°, independent of facing, smooth
+follow, terrain pull-in, optional auto-recenter in Options); zoom with the
+mouse wheel or [ ] keys from over-the-shoulder to wide scenic, remembered
+between visits, and drawing the bow narrows the field of view. Stances:
+X crouch/sneak-walk, Z prone crawl — slower, quieter, spotted later by
+wildlife, guards and outlaws; Shift or Space stands.
 Controls: WASD/arrows move, drag mouse to orbit, wheel zoom, SHIFT
 run/boost, SPACE jump/climb, 1/2/3 or TAB switch walk/glide/rover, E light
 a heliostat, talk, or use a fast-travel signpost (Vale gate and every
-heliostat foot), M topographic map, J expedition journal (biome and
+heliostat foot; the on-screen prompt always names the exact action E
+will take, including the fast-travel destination), M topographic map,
+I inventory, J expedition journal (scrollable panel: biome and
 landmark discoveries, distance by travel mode, highest altitude,
 expedition rank and a bearing to the next unrecorded place; the record
-persists between visits). The rover auto-rights, collides with
+persists between visits), ESC closes any panel. Panels are mutually
+exclusive and freeze movement input while open. The rover auto-rights, collides with
 the Vale wall and buildings, goes airborne off ledges, and unsticks itself. Living world:
 C pitch/pack camp, F cook venison stew (speed buff), T sleep through dawn /
 day / dusk / aurora night, B draw the sun-bow, Q loose an arrow, X crouch
 hidden to stalk Solstice Stags along their glowing tracks.
+
+## The expansion valley
+
+- **Three partners.** Tame and name a horse (mount, gallop, whistle with H),
+  a tracking dog (scent-points herds, warns of wolves and bears) and an
+  eagle (circles overhead, dive-marks prey and predators). Wolves may chase
+  your partners; partners flee and are never killed.
+- **Wildlife herds.** Deer, boar sounders, rabbits, a wolf pack, a bear and
+  mountain goats graze, alert, flee, stalk and charge. Hunting yields meat,
+  hides, antlers, wool and horn to sell at village specialty prices.
+- **River, ranch, fields.** A living river with reeds, rocks and rapids;
+  fishing at signed spots (cast, strike, tension reel, V catch journal,
+  several species), ordinary crocodiles in the shallows, a rowable boat,
+  cattle and buffalo corrals at Buffalo Bend (lasso-timing buffalo taming),
+  harvestable crop fields.
+- **Five villages, modern-cowboy countryside.** Meridian Vale plus
+  Amberfield (farming), Buffalo Bend (ranch), Riverlight Dock (fishing) and
+  Pinewatch (forest/mountain) — tractors, pickups, solar panels and radio
+  masts beside timber, lassos and campfires. Each has signed shops, named
+  villagers, a courier notice board and signpost fast travel.
+- **Courier economy.** Village-to-village contracts (normal, fragile, heavy,
+  timed, cold-chain fish); pay = base + distance + speed bonus − damage,
+  reputation tiers unlock better rates. Hunting, fishing, crops and side
+  quests also earn SOL.
+- **Calendar.** HUD clock with hour, date, month, year, season and weather;
+  one game day ≈ 60 real minutes. August is the single rainy month.
+- **Valley Legends.** The legends are real — and very rare. The L guide
+  tracks Where / When / Before that / Sign clues: a December UFO over
+  Solstice Peak with three aliens and three fates (the Guardian statue in
+  Meridian Vale exists only on the Guardian fate), an October Bigfoot with
+  two fates, and August swamp giants — giant anaconda early, giant
+  crocodile late, never together — each killable for a bounty or tameable
+  as a river guardian. Fate choices lock per save. Minor legends (white
+  stag, golden fish, albino buffalo, Sun Stones, anonymous package,
+  abandoned station) are simpler one-interaction loops.
+- **Restaurants.** An eating house in every village — tavern dining, farm
+  kitchen, ranch grill, fish restaurant, lodge hall. Sit at a table, order
+  from the English menu, eat and drink with animations: hearty meals restore
+  HP and stamina, soups/salads stamina, grilled meat/fish HP, village
+  specialties from local produce, temporary buffs (stamina regen, cold
+  resistance, tracking, courage). Beer gives a little stamina and courage
+  with a sensible limit; coffee, tea, juice and milk are alternatives.
+  Feed partners at the trough, bowl and perch outside; hear rumours and
+  legend clues; buy takeaway rations and tent-cooking ingredients.
+- **Wild fruit & foraging.** Berry bushes, wild apple/plum trees, riverbank
+  melons, mountain cloudberries and swamp-edge figs ripen visibly by biome
+  and season and regrow over days. Eat for hunger/stamina (hunger meter:
+  fed keeps stamina regen strong), collect and sell (best prices away from
+  the home biome), or cook jam, pies and dried rations. Sour/ripe/perfect
+  grades, dog sniffing, eagle glints, a rare golden fruit, foraging journal
+  and fruit requests (8 key).
+- **Chickens.** Buy hens, a rooster and chicks at Amberfield/Buffalo Bend
+  (several breeds), name a favourite hen who follows you around the yard in
+  a tiny scarf/hat/bow, build a coop expansion, gather daily eggs and
+  feathers, cook omelettes and cakes, scatter feed and water, close the
+  coop at night against fox raids (your dog guards and alarms, eagle spots
+  the fox), hear the dawn crow, hatch and raise chicks. Village chickens
+  free-range for ambience; hen/egg/counting side quests.
+- **Farm pigs — not wild boar.** Wild boar are brown, bristly, tusked forest
+  hunters' prey. Farm pigs are pink, round, curly-tailed and friendly,
+  never hunted: buy piglets at Buffalo Bend/Amberfield, build a pen with
+  mud wallow, feed scraps/fruit/grain, grow them slowly over weeks, sell
+  live at market, raise sow piglets, name a favourite piglet in a bow who
+  sniffs out valuable truffles in the forest. Escaped-pig, pig-race and
+  produce-order quests. No slaughter, ever.
+- **Slow economy.** Prices and rewards follow a deliberate ladder — fruit
+  1–3 SOL, meals 6–18, courier 18–60, side quests 8–30, pelts/antlers
+  12–45, sheriff captures 40–120, smuggling pays 2–3× courier with 150+
+  fines, clothing 30 common to ~1,400 legendary, partner gear to 1,500+
+  premium, furniture 30 common to 8,000 heirloom, backpacks 120/350/900,
+  houses 2,500 cottage to 85,000 estate, expansions 200–9,000. Money is
+  earned little by little (early net roughly 60–180 SOL/day after food and
+  upkeep); specialty goods are cheap at home and dear far away, buyback is
+  below sell price, and the missions panel tracks your savings goal with
+  frequent small milestones. Legend-fate money is huge but rare and late.
+- **Cats & pigeons.** Cats roam every village (fences, stalls, porches,
+  several coats): feed and befriend one to adopt — nameable, bell collar or
+  ribbon, lives at your safe house, sleeps by the fireplace, follows in the
+  village, petting for bond, keeps mice from the grain, kittens in time,
+  comic dog-cat standoffs, lost-cat quests. Pigeon flocks peck in plazas,
+  perch in rows on rooftops and signposts, burst into flight when you ride
+  through and circle back; scatter seed to gather them, photograph the rare
+  white pigeon, build a dovecote and send homing-pigeon messages between
+  your houses. Your eagle's stoop scatters them.
+- **Denser, living towns.** Streets and alleys of added houses and signed
+  shops around each market square — bakery, clinic, school, post office,
+  bank, sheriff post, stables, warehouses, water tower, community hall,
+  lamps, gardens, laundry lines, stalls, carts and parked pickups, each
+  town keeping its identity (Meridian Vale biggest). Very many inhabitants
+  live on clock-driven schedules: farmers at dawn, merchants and smiths at
+  work, children to school, elders on porches, guard patrols, couriers
+  loading, ranch hands, fishers mending nets, dusk strollers, night tavern
+  crowds, lit windows and chimney smoke, market-day and festival crowds.
+  They walk home–work–square, greet you, gossip rumours and legend clues,
+  react to your partners and step aside from a galloping horse. Crowd
+  density is an Options slider.
+- **Wardrobe.** 120 stored pieces (30 tops, 30 pants, 30 shoes, 30 hats),
+  every piece visibly different on the character; village specialty shops,
+  quest/festival/legend exclusives, light stats, set bonuses, presets (O).
+- **Tavern games.** Poker and dice vs named regulars for bar tokens only —
+  prizes are clothing and items, daily token cap, no SOL wagering, no
+  real-money anything, no cash-out.
+- **100 main missions + side quests.** Five village arcs of 20 chained
+  missions (N panel, sheriff posts): deliveries, hunting/fishing hand-ins,
+  ranch and festival help, escorts, missing-person searches with dog scent
+  and eagle clues, non-lethal sheriff lasso captures, investigations,
+  races, legend clues — plus optional dark smuggling/illegal work with
+  wanted level, guard pursuit, fines and refuse-or-report alternatives.
+  Repeatable villager side quests (escaped pets, lost relatives, fetch,
+  repair, letters, lost cattle) run as their own layer.
+- **Houses.** Your Meridian Vale safe house is free; houses in the other
+  villages are for sale at rising prices (Amberfield cottage → Pinewatch
+  estate) with FOR SALE signs, garden income, stable/trophy perks and
+  respawn at your nearest owned house. Owned houses offer three manual
+  save slots, sleep to morning, wardrobe change, shared storage, partner
+  rest and feeding. Missions and all progress persist and never disappear;
+  autosave runs on mission completion and corrupt saves self-heal.
+- **Backpack & tent camp.** A visible pack with capacity slots and four
+  upgradeable packs; overload slows your sprint and blocks the giant leap.
+  Pitch the tent anywhere in the wild as a temporary safe house: save,
+  sleep, cook at the campfire pot (meals restore HP/stamina and feed
+  partners), firelight keeps wolves back, pack up when you leave (K).
+- **Partner customization.** War-horse tack (saddle, neck, head, legs,
+  tail), dog collars/armour and eagle decorations — every piece visible on
+  the animal, free mixing per slot, favourite loadouts, light stats,
+  legendary fate pieces (U).
+- **Furniture & house building.** Hundreds of catalogued furniture variants
+  across five village styles and five quality tiers (common → premium
+  heirloom), placed in your house annex with rotate/move/store/sell-back,
+  capacity by house tier, functional bonuses (bed, storage, stove, trophy
+  display, map desk). Expand owned houses: porch, stable, garden, fence,
+  well, workshop, trophy hall, repaint, roof styles, signs, lanterns,
+  trees and flowers — materials + SOL, big builds take in-game days (Y).
+
+## The core loop
+
+Earn, decorate, explore, legend-hunt. Money comes from courier contracts
+(the main formal income), hunting, fishing, sheriff bounties, side quests,
+ranch and farm help, rare-animal sales, garden income, bar-token prizes and
+— if you choose the dark side — risky illegal jobs with real consequences.
+Spend it on houses, furniture, partner gear, backpacks and the 120-piece
+wardrobe; decorate your mount and partners, build and furnish your home,
+then ride out after the next legend window. There is always a next goal.
 
 ## Run it
 
@@ -95,7 +252,27 @@ node serve.ts   # or any static server over game/
 | `game/src/meshFactory.js` | Cached mesh/material factory (shared geometry + materials) |
 | `game/src/characterAnatomy.js` | 23-joint anatomy rig, face, poses |
 | `game/src/expeditionJournal.js` | Expedition journal: biome/landmark discovery, journey statistics, ranks, J panel |
-| `game/src/main.js` | Scene, light, input, mission, camera, `?shot=1..4` staging |
+| `game/src/expansionHost.js` | Calendar/clock, shared panel UI, persisted store, module dispatch |
+| `game/src/partnersWildlife.js` | Horse/dog/eagle partners, taming + naming, wildlife herds, hunting |
+| `game/src/villagesCourier.js` | Four new villages, named NPCs, courier contracts, trade prices, side quests |
+| `game/src/riverRanch.js` | River, fishing, crocodiles, boat, ranch + buffalo taming, fields |
+| `game/src/legendsCalendar.js` | Valley Legends guide, UFO/Bigfoot/swamp-giant fates, minor legends |
+| `game/src/wardrobe.js` | 120-piece wardrobe, visible overlays, shops, stats, presets |
+| `game/src/tavernGames.js` | Token-only poker and dice vs named regulars, prize shelf |
+| `game/src/missionCatalog.js` | 100 main missions (5 arcs × 20) + side-quest templates, pure data |
+| `game/src/missionsEngine.js` | Mission runtime: tracker, sheriff/missing/illegal systems, wanted + guards |
+| `game/src/safehouses.js` | Houses: free Meridian home, buyable village houses, save slots, sleep, storage, respawn |
+| `game/src/backpackTent.js` | Visible backpack, capacity/overload, tent camp with cooking |
+| `game/src/partnerGear.js` | Horse/dog/eagle gear catalog, visible overlays, loadouts |
+| `game/src/homeStudio.js` | Furniture catalog + placement, house expansions and building |
+| `game/src/restaurants.js` | Village restaurants, menus, food/drink buffs, partner feeding |
+| `game/src/foraging.js` | Wild fruit plants, hunger meter, quality grades, fruit trade |
+| `game/src/chickens.js` | Chicken breeds, coop, eggs, favourite hen, fox raids |
+| `game/src/farmPigs.js` | Pink farm pigs (distinct from wild boar), pen, growth, truffles |
+| `game/src/catsPigeons.js` | Village cats, adoption, pigeon flocks, dovecote |
+| `game/src/denseTowns.js` | Added streets/buildings, scheduled townsfolk, market crowds |
+| `game/src/mainMenu.js` | PC main/pause menu, options, controls guide, tutorial prompts |
+| `game/src/main.js` | Scene, light, input, mission, camera, `?shot=` / `?stage=` staging |
 
 ## Audit hardening
 
@@ -108,3 +285,56 @@ real buff timers, synced sim-time toasts and phase cycle, stag
 avoidance/respawn, shadow-follow texel snapping, camp placement
 rejection, rescue (R / fall / deep water), and try/catch localStorage
 save/restore. Zero console errors in headless verification.
+
+## Local two-player split screen
+
+Press **F2** any time after the title (or use the pause menu) and Player 2
+drops into the same shared world on the same PC — no online play. Plain F2
+shares one purse; **Shift+F2** joins with a separate purse. F2 again drops
+Player 2 out cleanly. Split orientation (vertical/horizontal) lives in
+Options and applies live. Player 1 keeps WASD + mouse (arrow keys hand over
+to Player 2 while split is active); Player 2 uses arrow keys to move,
+Right Shift / Numpad Enter to run, Numpad 0 jump, Numpad 4/6 orbit a full
+360°, Numpad 8/2 tilt, Numpad 7/9 zoom, Numpad 1 crouch, Numpad 3 prone,
+Numpad 5 cycles partner assignment, Numpad . cycles weapon, Numpad *
+aims, Numpad - fires (Shift+Numpad - reloads). A connected gamepad drives
+Player 2 (sticks move/orbit, triggers zoom). Each half has its own camera,
+zoom, stance, HUD card, quest line, prompt and circular minimap; Player 2's
+position, purse choice and partner assignment persist between visits.
+Rendering resolution auto-reduces while split is active.
+
+## Weapons — Civilian / Hunter / Security
+
+33 original era weapons in 13 families: bow, crossbow, spear, knife, lasso,
+sling, club, double-barrel shotgun, lever rifle, six-shot revolver,
+iron-sight hunting rifle, scoped bolt-action hunting rifle (true
+through-scope reticle, 1x/2x/4x zoom, stance steadiness), and an alien
+laser obtainable only from the UFO fight fate. No modern assault weapons.
+Three classes with visible stat bars (Power, Accuracy, Stealth, Handling,
+Range, Reload, Durability) that drive real damage, spread, noise radius,
+range and reload time: **Security** highest power and durability, loud,
+badge-marked, never on public sale (deputy badge required); **Hunter**
+highest stealth and accuracy, long scoped range, slower reload (top tiers
+need a hunting licence, 250 SOL); **Civilian** balanced, cheapest, sold
+openly. Prices follow the slow-economy ladder (work knife ~30 SOL to
+heirloom shotgun ~6,000 SOL) and vary by town — a scoped hunter rifle is
+1,250 SOL in Pinewatch, 1,647 SOL in Meridian Vale. Backquote cycles
+weapons, backslash opens the gunsmith/journal panel (buy weapons and ammo,
+craft arrows/bolts), B aims, Q fires, Shift+Q reloads, [ ] change scope
+zoom while aiming. Equipped weapons show in hand, revolver/knife in a hip
+holster, longarms slung on the back. Drawing or firing a loud weapon in
+town raises guard heat — holster in villages.
+
+## Living towns
+
+On top of the scheduled town crowds, 28 activity scenes (~70 figures) run
+by the in-game clock across all five villages: market haggling, bakery and
+well queues, blacksmith at the anvil, plaza busker, children chasing
+pigeons, porch chess, inn reception with luggage, restaurant diners,
+gunsmith customers at the rack, field hoeing/watering/harvest, ranch
+roping, chicken feeding, Riverlight dock loading, net mending, ferryman
+queue, dock fishing, fruit-tree picking from a ladder, hunters setting
+out, timber sawing, laundry, sweeping, courier loading and guard patrols.
+Nearby townsfolk turn to greet you with rumours and legend clues, then
+step aside. Scenes animate fully near the player and cull with distance
+for performance.

@@ -7,6 +7,9 @@
 // record persists between visits. In screenshot staging (?shot=1..4) the
 // journal stays silent and writes nothing, so staged frames stay clean.
 
+import { HELIOSTATS, RING, LAKE, VILLAGE, FALLS, SALT_ARCH }
+  from './worldHeightfield.js';
+
 const STORAGE_KEY = 'solstice-meridian-journal-v1';
 
 // One field note per biome, keyed by the biome ids from worldHeightfield.js.
@@ -46,28 +49,42 @@ export const BIOME_NOTES = {
 // Named places worth finding. Coordinates match the world builders:
 // heliostat feet, both waterfalls, the village gate, the salt arch,
 // the caldera lake shore and the ground beneath the Solstice Ring.
+// Every coordinate below is derived from worldHeightfield.js constants —
+// the same numbers the world builders place geometry with — so a landmark
+// can never drift away from the place it names.
 export const LANDMARKS = [
-  { id: 'vale-gate', name: 'Meridian Vale Gate', x: 150, z: 142, radius: 46,
+  { id: 'vale-gate', name: 'Meridian Vale Gate',
+    x: VILLAGE.x, z: VILLAGE.z + VILLAGE.r, radius: 46,
     note: 'Red-brick wall, halberd guards, inn and tavern inside.' },
-  { id: 'caldera-lake', name: 'Caldera Lake Shore', x: -60, z: 250, radius: 70,
+  { id: 'caldera-lake', name: 'Caldera Lake Shore',
+    x: LAKE.x, z: LAKE.z - LAKE.r - 10, radius: 70,
     note: 'Turquoise water under the viaduct deck.' },
-  { id: 'meridian-falls', name: 'Meridian Falls (Silverveil)', x: -150, z: 470, radius: 60,
+  { id: 'meridian-falls', name: 'Meridian Falls (Silverveil)',
+    x: FALLS[0].x, z: FALLS[0].z, radius: 60,
     note: 'A 56 m two-tier fall into a mist pool; a cave chest hides behind it.' },
-  { id: 'veridian-falls', name: 'Veridian Falls', x: -640, z: 640, radius: 60,
+  { id: 'veridian-falls', name: 'Veridian Falls',
+    x: FALLS[1].x, z: FALLS[1].z, radius: 60,
     note: 'A 36 m canyon fall marked with droplet signs on the map.' },
-  { id: 'salt-arch', name: 'The Broken Arch', x: -620, z: -520, radius: 70,
+  { id: 'salt-arch', name: 'The Broken Arch',
+    x: SALT_ARCH.x, z: SALT_ARCH.z, radius: 70,
     note: 'A colossal broken arch standing on the salt flats.' },
-  { id: 'ring-ground', name: 'Beneath the Solstice Ring', x: 0, z: 120, radius: 60,
+  { id: 'ring-ground', name: 'Beneath the Solstice Ring',
+    x: RING.x, z: RING.z, radius: 60,
     note: 'Five heliostat beams converge on the Ring floating overhead.' },
-  { id: 'heliostat-salt', name: 'Salt Heliostat', x: -780, z: -720, radius: 42,
+  { id: 'heliostat-salt', name: 'Salt Heliostat',
+    x: HELIOSTATS[0].x, z: HELIOSTATS[0].z, radius: 42,
     note: 'Eight mirror petals over the turquoise flats.' },
-  { id: 'heliostat-dune', name: 'Dune Heliostat', x: 830, z: -650, radius: 42,
+  { id: 'heliostat-dune', name: 'Dune Heliostat',
+    x: HELIOSTATS[1].x, z: HELIOSTATS[1].z, radius: 42,
     note: 'The noon thermal here can lift a glider to the Ring.' },
-  { id: 'heliostat-steppe', name: 'Steppe Heliostat', x: 40, z: -60, radius: 42,
+  { id: 'heliostat-steppe', name: 'Steppe Heliostat',
+    x: HELIOSTATS[2].x, z: HELIOSTATS[2].z, radius: 42,
     note: 'The nearest mirror to Meridian Vale — light it first.' },
-  { id: 'heliostat-canyon', name: 'Canyon Heliostat', x: -720, z: 760, radius: 42,
+  { id: 'heliostat-canyon', name: 'Canyon Heliostat',
+    x: HELIOSTATS[3].x, z: HELIOSTATS[3].z, radius: 42,
     note: 'Basalt ridges guard the approach; follow the keeper lanterns.' },
-  { id: 'heliostat-alpine', name: 'Alpine Heliostat', x: 760, z: 800, radius: 42,
+  { id: 'heliostat-alpine', name: 'Alpine Heliostat',
+    x: HELIOSTATS[4].x, z: HELIOSTATS[4].z, radius: 42,
     note: 'The summit mirror. Aurora nights are clearest from here.' },
 ];
 
@@ -172,20 +189,49 @@ function freshRecord() {
   };
 }
 
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+// A damaged or hand-edited save must never reach step(): a truthy primitive
+// where a map belongs (biomes: "x") would throw on assignment and freeze
+// the frame loop. Keep only plain-object maps with boolean-true values.
+function boolMap(value) {
+  const out = {};
+  if (isPlainObject(value)) {
+    for (const [key, flag] of Object.entries(value)) if (flag) out[key] = true;
+  }
+  return out;
+}
+
+function finiteNonNegative(value, max = 1e9) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : 0;
+}
+
 function loadRecord() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return freshRecord();
     const parsed = JSON.parse(raw);
     const record = freshRecord();
-    if (parsed && typeof parsed === 'object') {
-      record.biomes = parsed.biomes || {};
-      record.landmarks = parsed.landmarks || {};
-      Object.assign(record.distanceByMode, parsed.distanceByMode || {});
-      record.highestAltitude = Number(parsed.highestAltitude) || 0;
-      record.journalOpens = Number(parsed.journalOpens) || 0;
-      record.achievementsSeen = parsed.achievementsSeen || {};
-      record.firstOpenedAt = parsed.firstOpenedAt || null;
+    if (isPlainObject(parsed)) {
+      record.biomes = boolMap(parsed.biomes);
+      record.landmarks = boolMap(parsed.landmarks);
+      if (isPlainObject(parsed.distanceByMode)) {
+        for (const mode of Object.keys(record.distanceByMode)) {
+          record.distanceByMode[mode] =
+            finiteNonNegative(parsed.distanceByMode[mode], 1e7);
+        }
+      }
+      record.highestAltitude = finiteNonNegative(parsed.highestAltitude, 10000);
+      record.journalOpens =
+        Math.round(finiteNonNegative(parsed.journalOpens, 1e6));
+      record.achievementsSeen = boolMap(parsed.achievementsSeen);
+      record.firstOpenedAt =
+        typeof parsed.firstOpenedAt === 'string' &&
+        !Number.isNaN(Date.parse(parsed.firstOpenedAt))
+          ? parsed.firstOpenedAt : null;
     }
     return record;
   } catch {
@@ -193,10 +239,11 @@ function loadRecord() {
   }
 }
 
-function compassPoint(dx, dz) {
-  // World convention in main.js: heading 0 faces +Z, angles grow toward +X.
-  const points = ['south', 'south-west', 'west', 'north-west',
-    'north', 'north-east', 'east', 'south-east'];
+export function compassPoint(dx, dz) {
+  // Map convention: +X is east, +Z is south (down the topo map, N on top).
+  // atan2(dx, dz): 0 = south, +90 = east, 180 = north, -90 = west.
+  const points = ['south', 'south-east', 'east', 'north-east',
+    'north', 'north-west', 'west', 'south-west'];
   const angle = Math.atan2(dx, dz); // 0 = +Z (south on the topo map)
   const index = Math.round(((angle * 180 / Math.PI) + 360) / 45) % 8;
   return points[index];
@@ -219,6 +266,12 @@ export function createExpeditionJournal(options = {}) {
   let saveTimer = 0;
   let toastTimer = 0;
   let renderTimer = 0;
+  let achievementTimer = 0;
+  let panelDirty = true;
+  let lastRenderX = null;
+  let lastRenderZ = null;
+  let healed = false;
+  const toastQueue = [];
 
   // --- DOM: one panel and one toast, styled like the chunky RPG HUD. ---
   const panel = document.createElement('section');
@@ -243,7 +296,8 @@ export function createExpeditionJournal(options = {}) {
     'background:rgba(20,16,40,.88)', 'border:2px solid #f4c44e',
     'border-radius:999px', 'padding:9px 22px', 'color:#ffe9b0',
     'font:700 16px Georgia,serif', 'letter-spacing:.4px',
-    'box-shadow:0 8px 28px rgba(0,0,0,.5)', 'white-space:nowrap',
+    'box-shadow:0 8px 28px rgba(0,0,0,.5)', 'white-space:normal',
+    'max-width:92vw',
   ].join(';');
   document.body.appendChild(toast);
 
@@ -258,10 +312,30 @@ export function createExpeditionJournal(options = {}) {
 
   function announce(text) {
     if (silent) return;
+    panelDirty = true;
+    // Queue discoveries so a biome + landmark + achievement earned in the
+    // same frame each get their moment instead of overwriting each other.
+    if (toastQueue.length < 6) toastQueue.push(text);
+    if (toastTimer <= 0) showNextToast();
+  }
+
+  function showNextToast() {
+    const text = toastQueue.shift();
+    if (!text) {
+      toast.style.display = 'none';
+      toastTimer = 0;
+      return;
+    }
     toast.textContent = text;
     toast.style.display = 'block';
     toastTimer = 4.2; // seconds on screen, counted down in step()
   }
+
+  // Persist on the way out as well as on the gentle cadence in step().
+  addEventListener('beforeunload', save);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) save();
+  });
 
   function completion() {
     const biomeTotal = Object.keys(BIOME_NOTES).length;
@@ -294,6 +368,7 @@ export function createExpeditionJournal(options = {}) {
   }
 
   function render(pos) {
+    const keepScroll = panel.scrollTop;
     const done = completion();
     const pct = Math.round(done.share * 100);
     const totalDistance = Object.values(record.distanceByMode)
@@ -342,6 +417,10 @@ export function createExpeditionJournal(options = {}) {
       </div>`).join('');
 
     panel.innerHTML = `
+      <button type="button" data-journal-close aria-label="Close journal"
+        style="float:right;background:rgba(244,196,78,.16);color:#ffd166;
+        border:2px solid #f4c44e;border-radius:10px;font:700 16px Georgia,serif;
+        padding:2px 11px;cursor:pointer">✕</button>
       <div style="font-size:21px;font-weight:700;letter-spacing:2px;color:#ffd166">
         EXPEDITION JOURNAL</div>
       <div style="font-size:13.5px;opacity:.9">
@@ -388,36 +467,88 @@ export function createExpeditionJournal(options = {}) {
         ${achievementRows}
       </div>
       <div style="font-size:12.5px;opacity:.75;margin-top:10px">
-        Press J to close the journal. M opens the topographic map.</div>`;
+        Press J or ✕ to close the journal. M opens the topographic map.</div>`;
+    panel.scrollTop = keepScroll; // re-render must not yank the reader back
+    panelDirty = false;
+    if (pos) { lastRenderX = pos.x; lastRenderZ = pos.z; }
+  }
+
+  function currentPos() {
+    return lastX === null ? null : { x: lastX, z: lastZ };
   }
 
   function toggle(pos) {
-    open = !open;
-    panel.style.display = open ? 'block' : 'none';
-    if (open) {
-      record.journalOpens += 1;
-      if (!record.firstOpenedAt) record.firstOpenedAt = new Date().toISOString();
-      render(pos);
-      save();
+    if (silent) return false; // staging frames stay clean, panel included
+    if (!open && typeof options.canOpen === 'function' && !options.canOpen()) {
+      return false; // title screen: the expedition has not started yet
+    }
+    try {
+      open = !open;
+      panel.style.display = open ? 'block' : 'none';
+      // Scrollable only while open; closed panel never eats clicks.
+      panel.style.pointerEvents = open ? 'auto' : 'none';
+      if (open) {
+        if (typeof options.onOpen === 'function') options.onOpen();
+        record.journalOpens += 1;
+        if (!record.firstOpenedAt) record.firstOpenedAt = new Date().toISOString();
+        panel.scrollTop = 0;
+        render(pos || currentPos());
+        save();
+      }
+    } catch (error) {
+      healOnce(error);
     }
     return open;
   }
 
+  function close() {
+    if (open) toggle(currentPos());
+    return open;
+  }
+
+  // One-time self-heal: if a corrupt record ever slips past loadRecord,
+  // reset it clean instead of throwing inside the frame loop every frame.
+  function healOnce(error) {
+    if (healed) return;
+    healed = true;
+    console.warn('Expedition journal record reset after corrupt state', error);
+    Object.assign(record, freshRecord());
+    panelDirty = true;
+    save();
+  }
+
+  panel.addEventListener('click', (event) => {
+    if (event.target.closest('[data-journal-close]')) close();
+  });
+  // Scrolling the panel must not zoom the camera behind it.
+  panel.addEventListener('wheel', (event) => event.stopPropagation(),
+    { passive: true });
+
   addEventListener('keydown', (event) => {
-    if (event.code !== 'KeyJ' || event.repeat) return;
+    if (event.repeat) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    toggle(lastX === null ? null : { x: lastX, z: lastZ });
+    if (event.code === 'Escape' && open) { close(); return; }
+    if (event.code !== 'KeyJ') return;
+    toggle(currentPos());
   });
 
   // Called once per frame from main.js with the player state.
   function step(dt, state) {
+    try {
+      stepInner(dt, state);
+    } catch (error) {
+      healOnce(error); // never freeze the frame loop on a corrupt record
+    }
+  }
+
+  function stepInner(dt, state) {
     if (!state || !state.pos) return;
     const pos = state.pos;
 
     if (toastTimer > 0) {
       toastTimer -= dt;
-      if (toastTimer <= 0) toast.style.display = 'none';
+      if (toastTimer <= 0) showNextToast();
     }
 
     // Distance travelled, split by travel mode. Teleports (fast-travel
@@ -460,13 +591,17 @@ export function createExpeditionJournal(options = {}) {
       }
     }
 
-    // Achievement unlocks: announce each once, the first frame its test
-    // passes, and remember that it was announced across visits.
-    for (const achievement of unlockedAchievements(record, completion())) {
-      if (!record.achievementsSeen[achievement.id]) {
-        record.achievementsSeen[achievement.id] = true;
-        announce(`★ Achievement — ${achievement.name}: ${achievement.detail}`);
-        save();
+    // Achievement unlocks: announce each once and remember it across
+    // visits. Checked at 4 Hz — plenty for a toast, kinder per frame.
+    achievementTimer += dt;
+    if (achievementTimer >= 0.25) {
+      achievementTimer = 0;
+      for (const achievement of unlockedAchievements(record, completion())) {
+        if (!record.achievementsSeen[achievement.id]) {
+          record.achievementsSeen[achievement.id] = true;
+          announce(`★ Achievement — ${achievement.name}: ${achievement.detail}`);
+          save();
+        }
       }
     }
 
@@ -478,8 +613,13 @@ export function createExpeditionJournal(options = {}) {
       save();
     }
     if (open) {
+      // Rebuild at most once a second, and only when something changed or
+      // the surveyor moved enough for bearings/distances to matter. The
+      // reader's scroll position survives either way (see render()).
       renderTimer += dt;
-      if (renderTimer > 0.5) {
+      const movedSinceRender = lastRenderX === null ? Infinity
+        : Math.hypot(pos.x - lastRenderX, pos.z - lastRenderZ);
+      if (renderTimer > 1 && (panelDirty || movedSinceRender > 5)) {
         renderTimer = 0;
         render(pos);
       }
@@ -489,8 +629,10 @@ export function createExpeditionJournal(options = {}) {
   return {
     step,
     toggle,
+    close,
     isOpen: () => open,
     completion,
+    nextPlace: (pos) => nearestUnvisited(pos),
     record: () => JSON.parse(JSON.stringify(record)),
   };
 }
