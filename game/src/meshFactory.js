@@ -1,0 +1,8 @@
+//Cached mesh/material factory:shared geometries and materials,flat-shaded.
+import*as THREE from '../vendor/three.module.min.js';const mats=new Map(),geos=new Map();export function std(c,r=0.88,x={}){const k=c+'|'+r+'|'+JSON.stringify(x);if(!mats.has(k)) mats.set(k,new THREE.MeshStandardMaterial({color:c,roughness:r,flatShading:true,...x}));return mats.get(k);}
+function geo(k,make){if(!geos.has(k)) geos.set(k,make());return geos.get(k);}
+function put(p,g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o;}
+export const box=(p,m,w,h,d,x,y,z,ry=0)=>{const o=put(p,geo(`b${w},${h},${d}`,()=>new THREE.BoxGeometry(w,h,d)),m,x,y,z);o.rotation.y=ry;return o;};export const cyl=(p,m,rt,rb,h,x,y,z,seg=12)=>put(p,geo(`c${rt},${rb},${h},${seg}`,()=>new THREE.CylinderGeometry(rt,rb,h,seg)),m,x,y,z);export const cone=(p,m,r,h,x,y,z,seg=12)=>put(p,geo(`k${r},${h},${seg}`,()=>new THREE.ConeGeometry(r,h,seg)),m,x,y,z);export const ball=(p,m,r,x,y,z,sx=1,sy=1,sz=1)=>{const o=put(p,geo(`s${r}`,()=>new THREE.SphereGeometry(r,12,10)),m,x,y,z);o.scale.set(sx,sy,sz);return o;};
+//Selective ink outline (inverted hull).
+const inkMat=new THREE.MeshBasicMaterial({color:0x1a120c,side:THREE.BackSide});export function inkOutline(root,s=1.05){const parts=[];root.traverse(o=>{if(o.isMesh) parts.push(o);});for(const o of parts){o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius<0.035) continue; //skip eyes/bolts
+const c=new THREE.Mesh(o.geometry,inkMat);c.scale.setScalar(s);c.castShadow=c.receiveShadow=false;c.raycast=()=>{};o.add(c);}}
