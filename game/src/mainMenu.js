@@ -1,12 +1,17 @@
-// SOLSTICE MERIDIAN — PC main menu, pause menu, options, controls guide
-// and first-minutes tutorial prompts. Coordinator-owned integration file.
+// SOLSTICE MERIDIAN — PC main menu, pause menu, options, Field Guide,
+// controls guide and first-minutes tutorial prompts. Integration file.
 //
 // The game is fully playable with keyboard + mouse: Continue / New Game /
-// Options / Controls / Credits from the main menu, Esc (or P) pauses with
-// help reopenable at any time, F1 jumps straight to the controls guide.
+// Field Guide / Options / Controls / Credits from the main menu, Esc (or P)
+// pauses with help reopenable at any time, F1 jumps straight to the Field
+// Guide (first day, earning SOL, partners, villages, survival, weapons,
+// split screen — and Valley Mysteries & Choices, the branching legend
+// fates). Guide text itself lives in fieldGuide.js as reviewable data.
 // Options persist in localStorage ('solstice-meridian-options'); tutorial
 // completion persists separately so prompts fade once learned. English UI,
 // original code, no network requests.
+
+import { GUIDE_SECTIONS } from './fieldGuide.js';
 
 const OPTIONS_KEY = 'solstice-meridian-options';
 const TUTORIAL_KEY = 'solstice-meridian-tutorial-done';
@@ -48,7 +53,7 @@ const CONTROL_PAGES = [
     ['1 / 2 / 3 or Tab', 'Walk / thermal glider / rover'],
     ['4 – 7', 'Quick slots: bow, golden ale, venison, map'],
     ['Esc or P', 'Pause menu (help, options, save) — Esc also closes panels'],
-    ['F1', 'Open this controls guide at any time'],
+    ['F1', 'Open the Field Guide at any time — first day, earning SOL, partners, villages, mysteries & choices (this controls guide lives inside it)'],
     ['R', 'Rescue — return to safe ground if you are stuck'],
   ], 'The objective card (top left) always tells you the current goal; the compass ribbon points to heliostats and your courier destination.'],
   ['Partners & mounts', [
@@ -118,7 +123,7 @@ const TUTORIAL_STEPS = [
   { text: 'M opens the map, J your expedition journal, I your inventory.', keys: ['KeyM', 'KeyJ', 'KeyI'] },
   { text: 'Tame a horse, dog and eagle out in the valley — then H whistles them to you.', keys: ['KeyH'] },
   { text: 'X crouches to sneak, Z goes prone in tall grass — wildlife and guards spot you later. Shift stands.', keys: ['KeyX', 'KeyZ'] },
-  { text: 'L is the Valley Legends guide, N your missions, O your wardrobe. Esc pauses — help is always there. Good luck!', keys: ['KeyL', 'KeyN', 'KeyO', 'Escape'] },
+  { text: 'F1 is your Field Guide — first day, earning SOL, and the valley mysteries. L tracks legend clues, N your missions. Esc pauses. Good luck!', keys: ['F1', 'KeyL', 'KeyN', 'Escape'] },
 ];
 
 function loadOptions() {
@@ -143,9 +148,11 @@ function loadOptions() {
 export function createMainMenu(deps) {
   const { renderer, scene, camera, shot } = deps;
   const options = loadOptions();
-  let view = null;          // main | pause | options | controls | credits
-  let returnTo = 'main';
+  let view = null;          // main | pause | options | controls | guide | credits
+  let returnTo = 'main';    // main | pause | game (guide opened mid-ride)
   let controlPage = 0;
+  let guidePage = 0;
+  let controlsFromGuide = false;
   let confirmNew = false;
   let statusText = '';
 
@@ -185,7 +192,15 @@ export function createMainMenu(deps) {
   #tutorial-pill{position:fixed;left:50%;bottom:5.5vh;transform:translateX(-50%) translateY(12px);z-index:7;max-width:min(640px,92vw);background:rgba(16,14,38,.92);border:2px solid #f4c44e;border-radius:999px;color:#fff3d6;font:600 15px system-ui,sans-serif;padding:10px 18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;box-shadow:0 10px 34px rgba(0,0,0,.5)}
   #tutorial-pill.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
   #tutorial-pill button{margin-left:12px;font:700 13px system-ui,sans-serif;color:#241a10;background:linear-gradient(#ffd166,#f4a63e);border:0;border-radius:999px;padding:4px 12px;cursor:pointer}
-  @media (max-width:700px){#game-menu h1{font-size:2em}#game-menu .main-col{left:5vw;top:7vh}#game-menu td.k{width:8.5em;white-space:normal}#game-menu .opt input[type=range]{width:9em}}`;
+  #game-menu h3{font-size:1.18em;margin:1.05em 0 .35em;color:#ffd166;letter-spacing:.03em}
+  #game-menu .guide-intro{font-family:system-ui,sans-serif;font-size:1em;line-height:1.55;color:rgba(255,243,214,.94);margin:.2em 0 .4em}
+  #game-menu .guide-next{font-family:system-ui,sans-serif;background:linear-gradient(90deg,rgba(244,196,78,.22),rgba(244,196,78,.06));border:2px solid #f4c44e;border-radius:12px;padding:.65em .9em;margin:.7em 0 .2em;line-height:1.45}
+  #game-menu .guide-next b{color:#ffd166;letter-spacing:.05em}
+  #game-menu ul.guide-list{font-family:system-ui,sans-serif;font-size:.98em;line-height:1.5;color:rgba(255,243,214,.92);margin:.3em 0 .2em;padding-left:1.25em}
+  #game-menu ul.guide-list li{margin:.32em 0}
+  #guide-hint{position:fixed;right:18px;bottom:128px;z-index:7;font:700 14px system-ui,sans-serif;color:#ffe9b0;background:rgba(16,14,38,.88);border:2px solid rgba(244,196,78,.8);border-radius:999px;padding:7px 14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  #guide-hint:hover,#guide-hint:focus-visible{background:linear-gradient(#ffd166,#f4a63e);color:#241a10;outline:none}
+  @media (max-width:700px){#game-menu h1{font-size:2em}#game-menu .main-col{left:5vw;top:7vh}#game-menu td.k{width:8.5em;white-space:normal}#game-menu .opt input[type=range]{width:9em}#guide-hint{right:12px;bottom:128px;font-size:13px;padding:6px 11px}}`;
   document.head.appendChild(style);
   const root = document.createElement('div');
   root.id = 'game-menu';
@@ -193,6 +208,20 @@ export function createMainMenu(deps) {
   const pill = document.createElement('div');
   pill.id = 'tutorial-pill';
   document.body.appendChild(pill);
+  // Always-visible way into the guide during play (also the touch target).
+  // Hidden in screenshot staging, while any menu is open, and in split
+  // screen, where the right half belongs to Player 2.
+  const guideHint = document.createElement('button');
+  guideHint.id = 'guide-hint';
+  guideHint.type = 'button';
+  guideHint.textContent = '📖 F1 · Field Guide';
+  guideHint.style.display = 'none';
+  document.body.appendChild(guideHint);
+  function refreshHint() {
+    const splitOn = deps.isSplitActive && deps.isSplitActive();
+    guideHint.style.display = (!shot && !view && !splitOn) ? '' : 'none';
+  }
+  guideHint.addEventListener('click', () => { click(); show('guide', 'game'); });
 
   // ---------- audio (procedural ambience + interface clicks) ----------
   let audio = null;
@@ -273,6 +302,7 @@ export function createMainMenu(deps) {
     return `<button class="btn" data-act="${id}" ${disabled ? 'disabled' : ''}>${esc(label)}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</button>`;
   }
   function render() {
+    refreshHint();
     root.className = view === 'main' ? 'main' : (view ? 'card' : '');
     root.style.display = view ? '' : 'none';
     if (!view) { root.innerHTML = ''; return; }
@@ -286,16 +316,18 @@ export function createMainMenu(deps) {
           ? btn('new-confirm', '⚠  Erase save & start new game?', 'This deletes the saved expedition on this device')
             + btn('new-cancel', 'Keep my save')
           : btn('new', '✦  New Game', has ? 'Start a fresh expedition' : 'Begin your first expedition')}
+        ${btn('guide', '📖  Field Guide', 'Your first day, earning SOL, partners, villages — and Valley Mysteries & Choices')}
         ${btn('options', '⚙  Options', 'Graphics, audio, mouse, field of view')}
         ${btn('controls', '⌨  Controls', 'Keyboard & mouse guide — every system explained')}
         ${btn('credits', '★  Credits')}
         <div class="status">${esc(statusText)}</div>
       </div>
-      <div class="foot">Keyboard + mouse recommended · Esc pauses · F1 controls · progress autosaves on this device</div>`;
+      <div class="foot">Keyboard + mouse recommended · Esc pauses · F1 Field Guide · progress autosaves on this device</div>`;
     } else if (view === 'pause') {
       root.innerHTML = `<div class="sheet" style="width:min(460px,94vw)">
         <h2>Paused — Sundial Basin</h2>
         ${btn('resume', '▶  Resume')}
+        ${btn('guide', '📖  Field Guide (F1)', 'First day, earning SOL, partners — and Valley Mysteries & Choices')}
         ${btn('controls', '⌨  Controls guide')}
         ${btn('options', '⚙  Options')}
         ${btn('split', deps.isSplitActive && deps.isSplitActive() ? '👥  Player 2 drop out (F2)' : '👥  Player 2 join split screen (F2)', 'Local co-op on this PC — arrows + numpad or gamepad')}
@@ -312,6 +344,33 @@ export function createMainMenu(deps) {
         <table>${rows.map(([k, a]) => `<tr><td class="k">${esc(k)}</td><td>${esc(a)}</td></tr>`).join('')}</table>
         <p class="note">${esc(note)}</p>
         <div class="row">${btn('back', '← Back')}</div>
+      </div>`;
+    } else if (view === 'guide') {
+      const section = GUIDE_SECTIONS[guidePage];
+      const objective = section.id === 'first-day' && deps.getObjective
+        ? String(deps.getObjective() || '').trim() : '';
+      const blockHtml = section.blocks.map(block => {
+        let html = '';
+        if (block.h) html += `<h3>${esc(block.h)}</h3>`;
+        if (block.p) html += `<p class="guide-intro">${esc(block.p)}</p>`;
+        if (block.rows) html += `<table>${block.rows.map(([k, a]) =>
+          `<tr><td class="k">${esc(k)}</td><td>${esc(a)}</td></tr>`).join('')}</table>`;
+        if (block.list) html += `<ul class="guide-list">${block.list.map(item =>
+          `<li>${esc(item)}</li>`).join('')}</ul>`;
+        return html;
+      }).join('');
+      root.innerHTML = `<div class="sheet" style="width:min(940px,94vw)">
+        <h2>📖 Field Guide — ${esc(section.title)}</h2>
+        <div class="tabs">${GUIDE_SECTIONS.map((s, i) =>
+          `<button class="tab ${i === guidePage ? 'on' : ''}" data-guide-page="${i}">${esc(s.label)}</button>`).join('')}</div>
+        <p class="guide-intro">${esc(section.intro)}</p>
+        ${objective ? `<div class="guide-next"><b>NEXT STEP</b> — ${esc(objective)}<br>
+          <span style="opacity:.85">That is your live objective from the HUD card. Finish it, then check the card again — the valley always tells you what is next.</span></div>` : ''}
+        ${blockHtml}
+        <div class="row">
+          ${section.id === 'controls' ? btn('guide-controls', '⌨  Open the full controls guide') : ''}
+          ${btn('back', returnTo === 'game' ? '← Back to the valley' : '← Back')}
+        </div>
       </div>`;
     } else if (view === 'credits') {
       root.innerHTML = `<div class="sheet" style="width:min(560px,94vw)">
@@ -401,6 +460,12 @@ export function createMainMenu(deps) {
       el.addEventListener('click', () => act(el.dataset.act)));
     root.querySelectorAll('[data-page]').forEach(el =>
       el.addEventListener('click', () => { controlPage = Number(el.dataset.page); click(); render(); }));
+    root.querySelectorAll('[data-guide-page]').forEach(el =>
+      el.addEventListener('click', () => {
+        guidePage = Number(el.dataset.guidePage); click(); render();
+        const sheet = root.querySelector('.sheet');
+        if (sheet) sheet.scrollTop = 0;
+      }));
     const first = root.querySelector('.btn:not(:disabled), .tab');
     if (first && view !== 'options') first.focus({ preventScroll: true });
   }
@@ -422,6 +487,8 @@ export function createMainMenu(deps) {
     } else if (action === 'new-confirm') { confirmNew = false; deps.onNewGame(); }
     else if (action === 'new-cancel') { confirmNew = false; render(); }
     else if (action === 'options') show('options', view === 'pause' ? 'pause' : 'main');
+    else if (action === 'guide') show('guide', view === 'pause' ? 'pause' : 'main');
+    else if (action === 'guide-controls') { controlPage = 0; controlsFromGuide = true; show('controls'); }
     else if (action === 'controls') { controlPage = 0; show('controls', view === 'pause' ? 'pause' : 'main'); }
     else if (action === 'credits') show('credits', 'main');
     else if (action === 'resume') close();
@@ -431,7 +498,11 @@ export function createMainMenu(deps) {
       statusText = '✓ Expedition saved on this device.';
       render();
     } else if (action === 'to-main') { deps.onSaveNow(); show('main'); }
-    else if (action === 'back') show(returnTo === 'pause' ? 'pause' : 'main');
+    else if (action === 'back') {
+      if (view === 'controls' && controlsFromGuide) { controlsFromGuide = false; show('guide'); }
+      else if (returnTo === 'game') close();
+      else show(returnTo === 'pause' ? 'pause' : 'main');
+    }
     else if (action === 'fullscreen') {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else document.documentElement.requestFullscreen().catch(() => {});
@@ -481,13 +552,23 @@ export function createMainMenu(deps) {
     get view() { return view; },
     isOpen: () => view !== null,
     showMain: () => show('main'),
-    showControls: from => { controlPage = 0; show('controls', from || 'main'); },
+    showControls: from => { controlPage = 0; controlsFromGuide = false; show('controls', from || 'main'); },
+    showGuide: (from, page) => {
+      if (Number.isInteger(page)) {
+        guidePage = Math.max(0, Math.min(GUIDE_SECTIONS.length - 1, page));
+      }
+      show('guide', from || 'main');
+    },
+    refreshHint,
     showOptions: from => show('options', from || 'main'),
     openPause: () => show('pause'),
     close,
     escape() {
-      if (view === 'options' || view === 'controls' || view === 'credits') show(returnTo === 'pause' ? 'pause' : 'main');
-      else if (view === 'pause') close();
+      if (view === 'controls' && controlsFromGuide) { controlsFromGuide = false; show('guide'); }
+      else if (view === 'guide' && returnTo === 'game') close();
+      else if (view === 'options' || view === 'controls' || view === 'guide' || view === 'credits') {
+        show(returnTo === 'pause' ? 'pause' : 'main');
+      } else if (view === 'pause') close();
       // main menu: Esc does nothing (choose Continue / New Game)
     },
     startTutorial() {

@@ -41,7 +41,9 @@ const TOWNS = [
     ],
     keepClear: [[112, 26, 18], [188, 26, 18], [98, 68, 17], [136, 2, 15],
       [166, 2, 15], [86, 34, 15], [214, 36, 15], [88, 98, 15],
-      [208, 104, 15], [196, 44, 15]],
+      [208, 104, 15], [196, 44, 15], [116, 112, 15], [129, 104, 8],
+      [135, 116, 9], [167, 103, 10], [180, 95, 10], [190, 84, 10],
+      [195, 68, 10], [190, 64, 9], [140, 142, 10], [160, 142, 10]],
     roles: ['merchant', 'stroller', 'guard', 'courier', 'farmer',
       'blacksmith', 'child', 'elder', 'merchant', 'stroller', 'farmer',
       'merchant', 'guard', 'stroller', 'child', 'courier', 'elder',
@@ -355,17 +357,85 @@ export function createDenseTowns(ctx) {
   let signCount = 0;
 
   // ---------------------------------------------------------- placement
-  function placementOk(town, x, z, placed, spacing, slopeMax) {
+  // Town-layout rules (Executor playtest, 25 Dec 2026: buildings blocked
+  // the Meridian gate, sat in roads, clipped each other and stood tilted).
+  // Buildings now take frontage rows facing the two ring roads (r46, r70)
+  // with a consistent setback, yaw snapped to the street (radial), and a
+  // footprint (OBB) test against ring roads, radial lanes, the Meridian
+  // gate corridor, the Meridian wall ring and every placed neighbour.
+  // Road/gate/wall/lane clearance is never relaxed; only neighbour gap
+  // and slope tolerance relax if a town struggles to fill.
+  const RING_ROADS = [[46, 5.5], [70, 5]]; // radius, width (drawn below)
+  const laneAngle = (townIndex, lane) => lane * Math.PI / 2 + 0.5 + townIndex * 0.35;
+
+  function footprintCorners(b) {
+    const c = Math.cos(b.ry), s = Math.sin(b.ry), out = [];
+    for (const [lx, lz] of [[-b.w / 2, -b.d / 2], [b.w / 2, -b.d / 2],
+        [b.w / 2, b.d / 2], [-b.w / 2, b.d / 2]]) {
+      out.push([b.x + lx * c + lz * s, b.z - lx * s + lz * c]);
+    }
+    return out;
+  }
+  function obbOverlap(a, b, margin) {
+    const axes = [];
+    for (const o of [a, b]) {
+      axes.push([Math.cos(o.ry), -Math.sin(o.ry)]);
+      axes.push([Math.sin(o.ry), Math.cos(o.ry)]);
+    }
+    const ca = footprintCorners(a), cb = footprintCorners(b);
+    for (const [ax, az] of axes) {
+      let loA = 1e9, hiA = -1e9, loB = 1e9, hiB = -1e9;
+      for (const [x, z] of ca) { const v = x * ax + z * az; loA = Math.min(loA, v); hiA = Math.max(hiA, v); }
+      for (const [x, z] of cb) { const v = x * ax + z * az; loB = Math.min(loB, v); hiB = Math.max(hiB, v); }
+      if (hiA + margin < loB || hiB + margin < loA) return false;
+    }
+    return true;
+  }
+  // Is a world point inside the footprint expanded by `pad` metres?
+  function pointInFootprint(b, x, z, pad) {
+    const dx = x - b.x, dz = z - b.z;
+    const c = Math.cos(b.ry), s = Math.sin(b.ry);
+    const lx = dx * c - dz * s, lz = dx * s + dz * c;
+    return Math.abs(lx) < b.w / 2 + pad && Math.abs(lz) < b.d / 2 + pad;
+  }
+
+  function placementOk(town, townIndex, cand, placed, gap, slopeMax) {
+    const { x, z } = cand;
     const r = dist2(x, z, town.cx, town.cz);
-    if (r < 38 || r > 95) return false;
+    if (r < 34 || r > 96) return false;
     if (inRect(x, z, CORRAL) || inRect(x, z, DOCK)) return false;
     if (dist2(x, z, town.board[0], town.board[1]) < 15) return false;
     if (dist2(x, z, town.house[0], town.house[1]) < 15) return false;
     for (const [kx, kz, kr] of town.keepClear) {
-      if (dist2(x, z, kx, kz) < kr) return false;
+      if (dist2(x, z, kx, kz) < kr + 1) return false;
+    }
+    const corners = footprintCorners(cand);
+    const radii = corners.map(([px, pz]) => dist2(px, pz, town.cx, town.cz));
+    const rMin = Math.min(...radii), rMax = Math.max(...radii);
+    // Ring roads stay clear of every footprint (road edge + 0.85 m).
+    for (const [roadR, roadW] of RING_ROADS) {
+      if (rMin < roadR + roadW / 2 + 0.85 && rMax > roadR - roadW / 2 - 0.85) return false;
+    }
+    // Radial lanes stay clear (lane half-width 2.2 + 1.4 m margin).
+    for (let lane = 0; lane < 4; lane++) {
+      const a = laneAngle(townIndex, lane);
+      const dx = Math.cos(a), dz = Math.sin(a);
+      for (let rr = 32; rr <= 88; rr += 2.5) {
+        if (pointInFootprint(cand, town.cx + dx * rr, town.cz + dz * rr, 3.6)) return false;
+      }
+    }
+    if (town.id === 'meridian') {
+      // Gate corridor: the entrance road (x=150) stays completely clear
+      // for player, horse, NPCs and the menu camera sightline.
+      for (const [px, pz] of corners) {
+        if (Math.abs(px - 150) < 10.5 && pz > 50 && pz < 235) return false;
+      }
+      if (Math.abs(x - 150) < 12 && z > 50 && z < 235) return false;
+      // Wall ring (r82): nothing straddles or clips the town wall.
+      if (rMin < 85 && rMax > 79) return false;
     }
     for (const p of placed) {
-      if (dist2(x, z, p.x, p.z) < spacing) return false;
+      if (obbOverlap(cand, p, gap)) return false;
     }
     // Reject plots too steep for a foundation to civilise.
     const h = heightAt(x, z);
@@ -379,45 +449,57 @@ export function createDenseTowns(ctx) {
     return true;
   }
 
-  function placeBuildings(town, rng) {
+  function placeBuildings(town, townIndex, rng) {
     const placed = [];
-    const rings = town.id === 'meridian'
-      ? [44, 56, 68, 80, 90] : [44, 58, 72, 86];
+    // Frontage rows: [ring road radius, side] — side -1 sits inside the
+    // road facing out, +1 outside facing in. Centre radius is derived
+    // from the building depth so every facade keeps the same setback.
+    // Meridian has no outer-70 row: the town wall owns r82.
+    const rows = town.id === 'meridian'
+      ? [[46, -1], [46, 1], [70, -1], [90, 1]]
+      : [[46, -1], [46, 1], [70, -1], [70, 1], [90, 1]];
     let guard = 0;
-    while (placed.length < town.buildings && guard++ < 6000) {
+    while (placed.length < town.buildings && guard++ < 12000) {
       const i = placed.length;
       const civic = i < town.civic.length;
-      // Civic buildings take the inner rings; homes fill outward.
-      const ring = civic ? rings[i % 2]
-        : rings[Math.floor(rng() * rings.length)];
-      const a = rng() * Math.PI * 2;
-      const r = ring + (rng() - 0.5) * 9;
-      const x = town.cx + Math.cos(a) * r;
-      const z = town.cz + Math.sin(a) * r;
-      const relax = guard > 3500 ? 2 : guard > 1800 ? 1 : 0;
-      const spacing = [13, 11.5, 10][relax];
-      const slopeMax = [4.2, 5.5, 7.5][relax];
-      if (!placementOk(town, x, z, placed, spacing, slopeMax)) continue;
       const kind = civic ? town.civic[i][1]
         : rng() < 0.68 ? 'house'
         : rng() < 0.62 ? 'shop'
         : ['barn', 'stable', 'warehouse', 'workshop'][Math.floor(rng() * 4)];
-      placed.push({
-        x, z, kind, civic,
+      let w = 6 + rng() * 4.6, d = 5.5 + rng() * 3.4;
+      if (kind === 'warehouse' || kind === 'stable' || kind === 'barn') { w += 2.6; d += 1.6; }
+      if (kind === 'hall' || kind === 'school') w += 1.8;
+      // Civic buildings front the inner ring road; homes fill outward.
+      const row = civic ? rows[i % 2]
+        : rows[Math.floor(Math.pow(rng(), 0.8) * rows.length)];
+      const [roadR, side] = row;
+      const roadHalf = roadR === 90 ? 0 : (roadR === 46 ? 2.75 : 2.5);
+      const setback = 1.8 + (rng() - 0.5) * 0.7; // consistent, near-even
+      const r = roadR === 90 ? 90 + (rng() - 0.5) * 3
+        : roadR + side * (roadHalf + d / 2 + setback);
+      const a = rng() * Math.PI * 2;
+      const x = town.cx + Math.cos(a) * r;
+      const z = town.cz + Math.sin(a) * r;
+      // Yaw snapped to the street: facade square to the ring road, door
+      // facing it. No random tilt in town; the outer rural row may lean
+      // a barely-there 1 degree so the outskirts feel hand-built.
+      const facingCentre = Math.atan2(town.cx - x, town.cz - z);
+      const ry = (side < 0 ? facingCentre + Math.PI : facingCentre)
+        + (roadR === 90 ? (rng() - 0.5) * 0.035 : 0);
+      const cand = { x, z, w, d, ry };
+      const relax = guard > 7000 ? 2 : guard > 3500 ? 1 : 0;
+      const gap = [1.6, 1.0, 0.6][relax];
+      const slopeMax = [4.2, 5.5, 7.5][relax];
+      if (!placementOk(town, townIndex, cand, placed, gap, slopeMax)) continue;
+      const b = {
+        x, z, kind, civic, w, d, ry,
         sign: civic ? town.civic[i][0] : null,
-        ry: Math.atan2(town.cx - x, town.cz - z) + (rng() - 0.5) * 0.22,
-        w: 6 + rng() * 4.6, d: 5.5 + rng() * 3.4,
         h: 3.4 + rng() * 2.4 + (civic ? 0.9 : 0) +
-          (rng() < 0.22 ? 1.7 : 0),
+          (rng() < 0.22 ? 1.7 : 0) + (kind === 'hall' || kind === 'school' ? 0.8 : 0),
         wall: town.walls[Math.floor(rng() * town.walls.length)],
         roof: town.roofs[Math.floor(rng() * town.roofs.length)],
         seed: rng(),
-      });
-      const b = placed[placed.length - 1];
-      if (kind === 'warehouse' || kind === 'stable' || kind === 'barn') {
-        b.w += 2.6; b.d += 1.6;
-      }
-      if (kind === 'hall' || kind === 'school') { b.w += 1.8; b.h += 0.8; }
+      };
       b.y = heightAt(x, z) - 0.15;
       const fx = Math.sin(b.ry), fz = Math.cos(b.ry);
       b.front = { x: x + fx * (b.d / 2 + 3.2), z: z + fz * (b.d / 2 + 3.2) };
@@ -425,6 +507,7 @@ export function createDenseTowns(ctx) {
         new THREE.Vector3(x, b.y, z),
         new THREE.Quaternion().setFromEuler(new THREE.Euler(0, b.ry, 0)),
         new THREE.Vector3(1, 1, 1));
+      placed.push(b);
     }
     return placed;
   }
@@ -857,7 +940,7 @@ export function createDenseTowns(ctx) {
       stalls: [], chimneys: [], banners: null, marketMesh: null,
       optional: null, optional2: null };
     town.group.name = `dense-${def.id}`;
-    const buildings = placeBuildings(def, rng);
+    const buildings = placeBuildings(def, index, rng);
     town.buildings = buildings;
 
     const bBatch = new Batch();   // buildings (cast shadows)
@@ -923,7 +1006,7 @@ export function createDenseTowns(ctx) {
         const mx = def.cx + Math.cos((a1 + a2) / 2) * radius;
         const mz = def.cz + Math.sin((a1 + a2) / 2) * radius;
         if (inRect(mx, mz, CORRAL) || inRect(mx, mz, DOCK)) continue;
-        if (buildings.some((b) => dist2(mx, mz, b.x, b.z) < 6.2)) continue;
+        if (def.keepClear.some(([kx, kz]) => dist2(mx, mz, kx, kz) < 8.5)) continue; // road breaks around pre-existing core buildings
         const shade = i % 2 ? def.street : 0xbfae90;
         sBatch.quad(
           def.cx + Math.cos(a1) * (radius - width / 2),
@@ -937,13 +1020,13 @@ export function createDenseTowns(ctx) {
       }
     }
     for (let lane = 0; lane < 4; lane++) {
-      const a = lane * Math.PI / 2 + 0.5 + index * 0.35;
+      const a = laneAngle(index, lane);
       const dx = Math.cos(a), dz = Math.sin(a);
       const px = -dz, pz = dx;
       for (let r = 32; r < 88; r += 7) {
         const mx = def.cx + dx * (r + 3.5), mz = def.cz + dz * (r + 3.5);
         if (inRect(mx, mz, CORRAL) || inRect(mx, mz, DOCK)) continue;
-        if (buildings.some((b) => dist2(mx, mz, b.x, b.z) < 6.2)) continue;
+        if (def.keepClear.some(([kx, kz]) => dist2(mx, mz, kx, kz) < 8.5)) continue; // road breaks around pre-existing core buildings
         sBatch.quad(
           def.cx + dx * r + px * 2.2, def.cz + dz * r + pz * 2.2,
           def.cx + dx * (r + 7) + px * 2.2, def.cz + dz * (r + 7) + pz * 2.2,
@@ -1807,6 +1890,8 @@ export function createDenseTowns(ctx) {
     plots: () => towns.flatMap((t) => t.buildings.map((b) => ({
       town: t.id, kind: b.kind, sign: b.sign,
       x: Math.round(b.x * 10) / 10, z: Math.round(b.z * 10) / 10,
+      w: Math.round(b.w * 10) / 10, d: Math.round(b.d * 10) / 10,
+      ry: Math.round(b.ry * 1000) / 1000,
       r: Math.round(dist2(b.x, b.z, t.cx, t.cz)),
     }))),
     towns: () => towns.map((t) => ({

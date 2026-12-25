@@ -11,9 +11,9 @@ thermals on a glider, or drive the all-terrain rover. Light the five
 heliostats — one per biome — and their beams converge on the Solstice Ring
 floating over the steppe.
 
-PC main menu first: Continue / New Game / Options / Controls / Credits
-(orbiting Meridian Vale behind it). Esc or P pauses with help reopenable
-any time, F1 opens the controls guide. Options cover graphics quality,
+PC main menu first: Continue / New Game / Field Guide / Options / Controls /
+Credits (orbiting Meridian Vale behind it). Esc or P pauses with help
+reopenable any time, F1 opens the Field Guide. Options cover graphics quality,
 resolution scale, fullscreen, shadows, vegetation density, audio volumes,
 mouse sensitivity + invert Y, field of view and HUD/text scale; short
 tutorial prompts teach the first minutes and fade once learned. Camera is
@@ -37,6 +37,48 @@ the Vale wall and buildings, goes airborne off ledges, and unsticks itself. Livi
 C pitch/pack camp, F cook venison stew (speed buff), T sleep through dawn /
 day / dusk / aurora night, B draw the sun-bow, Q loose an arrow, X crouch
 hidden to stalk Solstice Stags along their glowing tracks.
+
+## Player Guide, Choices & Valley Mysteries
+
+Press **F1** in game (or the 📖 Field Guide button on the HUD, main menu and
+pause menu) for the full in-game guide: Your First Day step by step with a
+live NEXT STEP objective, Controls, Earning SOL, Partners, Villages &
+Services, Survival & Home, Weapons & Town Peace, Split Screen — and, second
+tab, **Valley Mysteries & Choices**.
+
+This valley is not only deliveries. Hidden in its calendar are rare
+Easter-egg legends, each with branching fates that lock per save:
+
+- **December — lights over the highest peak.** A craft and three visitors.
+  Cooperate for a fortune; fight and claim their laser weapon and the UFO;
+  or become Guardian of the Valley, expel them without killing, and earn
+  the Meridian Vale statue — obtainable only on the Guardian path.
+- **October — the Giant of the Pines.** Kill the forest giant for its
+  stride (great leap, sprint burst, higher jump), or protect its secret
+  and be led to super-rare animals to keep or sell dearly. Only one.
+- **Rainy-season river giants.** Giant anaconda early in August, giant
+  crocodile late — separate windows, never simultaneous. Each can be
+  killed for a pooled bounty or tamed and named as your river guardian,
+  escorting your boat against ordinary crocodiles and snakes. A tamed
+  guardian can never later be killed for the bounty.
+
+Legends are very rare, tied to month, seeded date window, place, hour and
+weather, and staggered so they never appear together. Players learn them
+in-world — notice boards, NPC rumours, tracks and signs — tracked on the
+**L** Valley Legends clue board (Where / When / Before that / Sign).
+Smaller whispered wonders exist too; the board records only what you have
+found signs of, and rumours stay rumours until proven.
+
+Choices run through the ordinary game as well: honest courier and sheriff
+work versus optional fictional smuggling/illegal jobs that raise your
+wanted level (the sheriff will not hire a wanted rider); civilian, hunter
+(licence-gated top tiers) and security (badge-issued, never sold) weapon
+paths; horse, dog and eagle partners earned by taming quests, named and
+geared by you; a free Meridian Vale safe house plus purchasable,
+furnishable houses in the other villages; five village economies where
+where you sell matters; and local split-screen co-op with a shared or
+separate purse. SOL accumulates slowly by design — food and arrows first,
+houses and heirlooms later.
 
 ## The expansion valley
 
@@ -271,7 +313,8 @@ node serve.ts   # or any static server over game/
 | `game/src/farmPigs.js` | Pink farm pigs (distinct from wild boar), pen, growth, truffles |
 | `game/src/catsPigeons.js` | Village cats, adoption, pigeon flocks, dovecote |
 | `game/src/denseTowns.js` | Added streets/buildings, scheduled townsfolk, market crowds |
-| `game/src/mainMenu.js` | PC main/pause menu, options, controls guide, tutorial prompts |
+| `game/src/mainMenu.js` | PC main/pause menu, options, Field Guide shell, controls guide, tutorial prompts |
+| `game/src/fieldGuide.js` | Field Guide content as data: first day, Valley Mysteries & Choices, earning, partners, villages, survival, weapons, split screen |
 | `game/src/main.js` | Scene, light, input, mission, camera, `?shot=` / `?stage=` staging |
 
 ## Audit hardening
