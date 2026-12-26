@@ -1075,6 +1075,33 @@ export function createDenseTowns(ctx) {
       stallsPlaced++;
     }
 
+    // Plaza paving: concentric cobble rings + radial paths so the square
+    // reads as a worked market floor, not bare dirt (polish 2026-12-25).
+    for (const [rIn, rOut, shade] of [[9, 13.5, 0xcbb691], [13.5, 18, 0xbfae90], [18, 23, 0xcbb691], [23, 28.5, 0xb3a184]]) {
+      const segs = 44;
+      for (let i = 0; i < segs; i++) {
+        const a1 = (i / segs) * Math.PI * 2, a2 = ((i + 1) / segs) * Math.PI * 2;
+        sBatch.quad(
+          town.sx + Math.cos(a1) * rIn, town.sz + Math.sin(a1) * rIn,
+          town.sx + Math.cos(a2) * rIn, town.sz + Math.sin(a2) * rIn,
+          town.sx + Math.cos(a2) * rOut, town.sz + Math.sin(a2) * rOut,
+          town.sx + Math.cos(a1) * rOut, town.sz + Math.sin(a1) * rOut,
+          0.07, i % 2 ? shade : 0xa89478);
+      }
+    }
+    // Crates, sacks and flower pots dressing each stall front.
+    for (const st of town.stalls) {
+      const fx = Math.sin(st.ry || 0), fz = Math.cos(st.ry || 0);
+      const rx2 = Math.cos(st.ry || 0), rz2 = -Math.sin(st.ry || 0);
+      const gy = heightAt(st.x, st.z);
+      pBatch.part(null, 'box', 0xb08a5a, st.x + fx * 2.6 + rx2 * 1.9, gy + 0.42, st.z + fz * 2.6 + rz2 * 1.9, 0.85, 0.85, 0.85, 0, (st.ry || 0) + 0.3, 0);
+      pBatch.part(null, 'box', 0x9a7a52, st.x + fx * 2.6 + rx2 * 1.85, gy + 1.18, st.z + fz * 2.6 + rz2 * 1.85, 0.68, 0.68, 0.68, 0, (st.ry || 0) - 0.2, 0);
+      pBatch.part(null, 'sph', 0xd9c49a, st.x + fx * 2.7 - rx2 * 1.9, gy + 0.38, st.z + fz * 2.7 - rz2 * 1.9, 0.95, 0.76, 0.95);
+      pBatch.part(null, 'cyl', 0xa8552e, st.x + fx * 2.5 - rx2 * 2.9, gy + 0.3, st.z + fz * 2.5 - rz2 * 2.9, 0.55, 0.6, 0.55);
+      pBatch.part(null, 'sph', 0x5d8a3a, st.x + fx * 2.5 - rx2 * 2.9, gy + 0.78, st.z + fz * 2.5 - rz2 * 2.9, 0.72, 0.55, 0.72);
+      pBatch.part(null, 'sph', 0xe88ab0, st.x + fx * 2.5 - rx2 * 2.75, gy + 0.95, st.z + fz * 2.5 - rz2 * 2.75, 0.3, 0.3, 0.3);
+    }
+
     // Wells near the square.
     for (let i = 0, done = 0; i < 24 && done < 2; i++) {
       const a = rng() * Math.PI * 2, r = 19 + rng() * 7;
@@ -1581,7 +1608,7 @@ export function createDenseTowns(ctx) {
           (forceMarket && town.id === 'meridian');
       }
       if (town.marketMesh) town.marketMesh.visible = boost;
-      if (town.banners) town.banners.visible = isFestival();
+      if (town.banners) town.banners.visible = isFestival() || boost; // market-day bunting
       for (const npc of town.npcs) {
         let vis = npc.rank < eff || npc.stageHold;
         if (bk === 'night' && npc.role !== 'guard' && !npc.stageHold) {
@@ -1816,7 +1843,7 @@ export function createDenseTowns(ctx) {
     calendar.minute = 15;
     bucket = bucketOf(hourFloat());
     const town = towns[0]; // Meridian Vale
-    const px = 150, pz = 84;
+    const px = 154, pz = 79;
     // Fill the square: crowd around the stalls at golden hour.
     town.npcs.forEach((npc, i) => {
       if (i < 36) {
@@ -1826,6 +1853,16 @@ export function createDenseTowns(ctx) {
         npc.z = town.cz + Math.sin(a) * r;
         if (dist2(npc.x, npc.z, px, pz) < 3.2) {
           npc.x += 4; npc.z -= 3;
+        }
+        // Keep the camera corridor (south of the player) clear: no NPC
+        // backs filling the foreground of the cover frame.
+        if (npc.z > 68 && npc.x > 134 && npc.x < 170) {
+          npc.x = npc.x < 151 ? 124 - npc.hash * 6 : 178 + npc.hash * 6;
+          npc.z -= 12;
+        }
+        // Keep clear of the staged partners beside the player.
+        if (dist2(npc.x, npc.z, 147, 76) < 5 || dist2(npc.x, npc.z, 157.5, 77) < 4) {
+          npc.x += npc.x < 150 ? -7 : 7; npc.z -= 5;
         }
         npc.heading = Math.atan2(town.cx - npc.x, town.cz - npc.z) +
           (npc.hash - 0.5) * 1.1;
@@ -1852,12 +1889,19 @@ export function createDenseTowns(ctx) {
     return {
       pos: [px, pz],
       heading,
-      camYaw: heading + Math.PI - 0.22,
-      camPitch: 0.24,
-      camDist: 13,
-      camLook: 3.2,
+      camYaw: heading + Math.PI - 0.55,
+      camPitch: 0.14,
+      camDist: 9.5, fov: 62,
+      camLook: 3.0,
+      camSide: -2.0,
       phase: 2, // dusk
-      objective: 'Market day in Meridian Vale — the valley gathers',
+      objective: 'Market day in Meridian Vale',
+      quest: { title: 'COURIER WORK', lines: [
+        '★ Gate Report · 51 m · 40 SOL',
+        '◆ Parcels pay by distance & care',
+        '📖 F1 Guide — mysteries & choices',
+      ] },
+      target: { x: 150, z: 130 },
       expression: 'warm',
     };
   }

@@ -1781,10 +1781,17 @@ export function createLegendsCalendar(ctx) {
       if (ctx.setPhase) ctx.setPhase(3);
       if (!L.fates.ufo && S.ufoMode === 'hidden') spawnUfoEncounter();
       S.descendT = Math.max(S.descendT, 4.6); // figures nearly landed for the frame
-      const px = SOLSTICE_PEAK.x - 19, pz = SOLSTICE_PEAK.z;
+      const px = SOLSTICE_PEAK.x - 13, pz = SOLSTICE_PEAK.z + 4;
       return { pos: { x: px, z: pz }, heading: lookYaw(px, pz, SOLSTICE_PEAK.x, SOLSTICE_PEAK.z),
-        camYaw: lookYaw(px, pz, SOLSTICE_PEAK.x, SOLSTICE_PEAK.z), camPitch: 0.04, camDist: 36, phase: 3,
-        objective: 'December, 23:50 — the Visitors of Solstice Peak. Approach the three figures (E) and choose a fate.' };
+        camYaw: lookYaw(px, pz, SOLSTICE_PEAK.x, SOLSTICE_PEAK.z) - 0.32, camPitch: 0.02, camDist: 30,
+        camLook: 5.6, camSide: 0.8, phase: 3,
+        objective: 'December — the Visitors of Solstice Peak',
+        quest: { title: 'VALLEY MYSTERY', lines: [
+          '★ Approach Visitors (E) — choose',
+          '◆ Cooperate · fight · guard',
+          '📖 F1 · Valley Mysteries & Choices',
+        ] },
+        target: { x: SOLSTICE_PEAK.x, z: SOLSTICE_PEAK.z } };
     }
     if (name === 'bigfoot') {
       const w = seededWindow('bigfoot', year, 10);

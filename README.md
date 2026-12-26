@@ -4,39 +4,69 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/sensitivecontenterror404notfound/solstice-meridian/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/sensitivecontenterror404notfound/solstice-meridian/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-SOLSTICE MERIDIAN — an open world on Kaldur, a deterministic 2400 × 2400 m
-procedural land of five contrast biomes: turquoise salt flats, ochre dunes,
-emerald steppe, basalt canyon and alpine snowfield. Cross it on foot, ride
-thermals on a glider, or drive the all-terrain rover. Light the five
-heliostats — one per biome — and their beams converge on the Solstice Ring
-floating over the steppe.
+# SOLSTICE MERIDIAN
 
-PC main menu first: Continue / New Game / Field Guide / Options / Controls /
-Credits (orbiting Meridian Vale behind it). Esc or P pauses with help
-reopenable any time, F1 opens the Field Guide. Options cover graphics quality,
-resolution scale, fullscreen, shadows, vegetation density, audio volumes,
-mouse sensitivity + invert Y, field of view and HUD/text scale; short
-tutorial prompts teach the first minutes and fade once learned. Camera is
-free third-person (drag to orbit a full 360°, independent of facing, smooth
-follow, terrain pull-in, optional auto-recenter in Options); zoom with the
-mouse wheel or [ ] keys from over-the-shoulder to wide scenic, remembered
-between visits, and drawing the bow narrows the field of view. Stances:
-X crouch/sneak-walk, Z prone crawl — slower, quieter, spotted later by
-wildlife, guards and outlaws; Shift or Space stands.
-Controls: WASD/arrows move, drag mouse to orbit, wheel zoom, SHIFT
-run/boost, SPACE jump/climb, 1/2/3 or TAB switch walk/glide/rover, E light
-a heliostat, talk, or use a fast-travel signpost (Vale gate and every
-heliostat foot; the on-screen prompt always names the exact action E
-will take, including the fast-travel destination), M topographic map,
-I inventory, J expedition journal (scrollable panel: biome and
-landmark discoveries, distance by travel mode, highest altitude,
-expedition rank and a bearing to the next unrecorded place; the record
-persists between visits), ESC closes any panel. Panels are mutually
-exclusive and freeze movement input while open. The rover auto-rights, collides with
-the Vale wall and buildings, goes airborne off ledges, and unsticks itself. Living world:
-C pitch/pack camp, F cook venison stew (speed buff), T sleep through dawn /
-day / dusk / aurora night, B draw the sun-bow, Q loose an arrow, X crouch
-hidden to stalk Solstice Stags along their glowing tracks.
+**Ride parcels between five living villages, tame a horse, dog and eagle
+who travel with you, and decide the fate of the valley's calendar
+legends — a December UFO, an October forest giant, rainy-season river
+giants — in one open world where every mystery offers a choice, and
+every choice locks.**
+
+![Market day in Meridian Vale](screenshots/1-cover.jpg)
+![Riding with Solace, Pepper and Vesper](screenshots/2-horse.jpg)
+![Taming the white-blazed buffalo](screenshots/3-buffalo.jpg)
+![The Visitors of Solstice Peak](screenshots/4-ufo.jpg)
+
+## Play in 30 seconds
+
+You start south of Meridian Vale's gate, facing the market. Walk in
+(**W A S D**, drag mouse to orbit, wheel to zoom), report to the gate
+guards (**E**), then take a courier contract at the notice board:
+parcels pay SOL by distance, cargo type and care — fragile, heavy,
+timed and cold-chain jobs pay more. Press **F1** any time for the
+in-game Field Guide (first day step by step with a live NEXT STEP,
+earning SOL, partners, villages, weapons, split screen, and
+**Valley Mysteries & Choices**). **H** calls your partners, **M** is
+the survey map with your objective route, **L** tracks legend clues,
+**Esc** pauses. SOL accumulates slowly by design: food and arrows
+first, a house and heirloom furniture much later.
+
+## What is actually in the game
+
+- **Five villages, five biomes, one 2400 × 2400 m world** — Meridian
+  Vale, Amberfield, Buffalo Bend, Riverlight Dock and Pinewatch across
+  salt flats, dunes, steppe, canyon and snowfield, joined by roads,
+  signpost fast travel and five heliostats whose beams converge on the
+  floating Solstice Ring. Towns are alive on a clock: market crowds,
+  queues, haggling, guards on patrol, children chasing pigeons.
+- **Courier economy** — notice-board contracts between villages, five
+  cargo types, reputation tiers that raise pay, village price
+  differences, sheriff work, and optional fictional smuggling that
+  raises your wanted level (the sheriff will not hire a wanted rider).
+- **Partners you earn and name** — horse (mount), dog (scent tracker)
+  and eagle (aerial marker), each from a taming quest, each nameable
+  and gearable. Wildlife to hunt or tame, fishing with a tension
+  minigame, ranching, foraging, restaurants, a free safe house plus
+  purchasable furnishable houses, and a tent camp.
+- **Calendar legends with branching fates** — see the next section.
+  Rare, month/place/hour/weather-gated, staggered so they never appear
+  together, learned in-world through notice boards, rumours and tracks.
+- **Weapons with classes** — civilian (balanced, open sale), hunter
+  (quiet, accurate, licence-gated top tiers, true through-scope
+  reticle) and security (strongest, badge-issued, never sold), plus
+  bow, crossbow, spear, knife, lasso and sling. Town-peace holster
+  rules apply. Tavern poker and dice are bar tokens only — prizes are
+  clothing and items, never SOL or real money.
+- **Local split-screen co-op** — F2 joins player two (arrows + numpad,
+  or a gamepad), independent cameras/HUDs, shared or separate purse.
+
+Honest limits: the 120 wardrobe items, 500 furniture pieces and 100
+missions are template-generated catalog entries with real stat, price
+and brief variety — not 720 unique hand-made meshes or quests. Touch
+controls (virtual joystick + interact/partner/jump/guide buttons) work
+for exploring and riding, but keyboard + mouse is still the full
+experience, and split screen is local only — there is no online
+multiplayer. Graphics are stylised real-time 3D, not photorealism.
 
 ## Player Guide, Choices & Valley Mysteries
 

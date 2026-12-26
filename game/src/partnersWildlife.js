@@ -174,7 +174,7 @@ function buildEagle() {
   return { group: g, bodyG, headPivot: bodyG, legs: [], tailPivot: tail, wings, saddle: null, bodyY: 0.62 };
 }
 const SPECS = {
-  horse: { len: 2.3, wid: 0.92, hei: 1.0, leg: 1.05, neck: 0.95, head: 0.42, body: 0x7a4a28, belly: 0x8f5c33, dark: 0x2e1c10, ears: 'point', tail: 'long', mane: true, longSnout: true, saddle: true, blaze: true, socks: true },
+  horse: { len: 2.55, wid: 0.84, hei: 0.95, leg: 1.12, neck: 1.05, head: 0.46, body: 0x7a4a28, belly: 0x8f5c33, dark: 0x2e1c10, ears: 'point', tail: 'long', mane: true, longSnout: true, saddle: true, blaze: true, socks: true },
   dog: { len: 1.05, wid: 0.5, hei: 0.52, leg: 0.48, neck: 0.34, head: 0.34, body: 0xb5773a, belly: 0xe8d3ae, dark: 0x4a2c14, ears: 'flop', tail: 'wag', longSnout: true, collar: true },
   deer: { len: 1.7, wid: 0.66, hei: 0.82, leg: 0.98, neck: 0.8, head: 0.34, body: 0xa9743f, belly: 0xe9d8b8, dark: 0x3a2814, ears: 'point', earH: 0.55, tail: 'stub', longSnout: true, spots: true },
   boar: { len: 1.6, wid: 0.92, hei: 0.92, leg: 0.58, neck: 0.36, head: 0.52, body: 0x59422e, belly: 0x6e5138, dark: 0x2e2118, ears: 'point', earH: 0.42, tail: 'stub', tusks: true, bristles: true, snoutMat: 0x7d5f4c, snoutDisc: true },
@@ -188,7 +188,7 @@ function makeNameplate() {
   const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 80;
   const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  sprite.scale.set(3.4, 0.85, 1); sprite.renderOrder = 20;
+  sprite.scale.set(2.6, 0.65, 1); sprite.renderOrder = 20;
   const set = (name, sub) => {
     const c = canvas.getContext('2d'); c.clearRect(0, 0, 320, 80);
     c.fillStyle = 'rgba(18,14,24,0.62)';
@@ -996,28 +996,45 @@ export function createPartnersWildlife(ctx = {}) {
     animate(a, 0.016);
   }
   function stage(name) {
+    if (name === 'market') {
+      // Place the partners beside the cover player; denseTowns owns the
+      // market framing, so return null and let its stage answer.
+      stageTameAll(); riding = false;
+      place(partners.horse, 147, 76, Math.PI - 0.35, 'alert');
+      place(partners.dog, 157.5, 77, Math.PI + 0.3, 'point');
+      partners.eagle.group.position.set(146, heightAt(150, 60) + 21, 66);
+      partners.eagle.heading = Math.PI; partners.eagle.circleA = 0.6;
+      return null;
+    }
     if (name === 'cover') {
       stageTameAll();
       // open steppe looking toward the steppe heliostat (40,-60) and its beam
-      const px = -130, pz = -30;
-      const heading = Math.atan2(150 - px, 60 - pz); // toward Meridian Vale + beams
+      const px = -24, pz = -112;
+      const heading = Math.atan2(40 - px, -60 - pz); // toward the steppe heliostat + beam
       const fx = Math.sin(heading), fz = Math.cos(heading);
       const rx = Math.cos(heading), rz = -Math.sin(heading);
       place(partners.horse, px, pz, heading, 'graze');
       riding = true; horseSpeed = 0; syncRider();
-      place(partners.dog, px + fx * 6 - rx * 2.6, pz + fz * 6 - rz * 2.6, heading + 0.15, 'point');
-      partners.eagle.group.position.set(px + fx * 10 + rx * 7, heightAt(px, pz) + 17, pz + fz * 10 + rz * 7);
-      partners.eagle.heading = heading + 0.8; partners.eagle.circleA = Math.atan2(10, 7);
+      place(partners.dog, px + fx * 5.5 - rx * 3.4, pz + fz * 5.5 - rz * 3.4, heading + 0.15, 'point');
+      partners.eagle.group.position.set(px + fx * 21 + rx * 7, heightAt(px, pz) + 9, pz + fz * 21 + rz * 7);
+      partners.eagle.heading = heading + 0.8; partners.eagle.circleA = heading; partners.eagle.diveT = 1.05; partners.eagle.diveCd = 99;
       const deer = wild.filter(a => a.kind === 'deer');
       deer.forEach((a, i) => {
-        const along = 30 + (i % 3) * 6, side = -9 + i * 3.1;
+        const along = 17 + (i % 3) * 5, side = -8 + i * 2.8;
         place(a, px + fx * along + rx * side, pz + fz * along + rz * side, heading + Math.PI + (i - 3) * 0.22, i % 2 ? 'alert' : 'graze');
         a.hp = a.maxHp;
       });
       markerTarget = deer[2] || null;
       return {
-        pos: [px, pz], heading, camYaw: heading + Math.PI - 0.95, camPitch: 0.1, camDist: 12,
-        objective: `Ride with ${displayName(partners.horse)} — ${displayName(partners.dog)} on the scent, ${displayName(partners.eagle)} overhead`,
+        pos: [px, pz], heading, camYaw: heading + Math.PI - 1.32, camPitch: 0.12, camDist: 12.5,
+        camLook: 3.2, camSide: 0.6, phase: 0,
+        objective: `Ride with ${displayName(partners.horse)} — ${displayName(partners.dog)} tracks, ${displayName(partners.eagle)} watches`,
+        quest: { title: 'PARTNERS', lines: [
+          `★ ${displayName(partners.horse)} · E ride · SHIFT gallop`,
+          `◆ ${displayName(partners.dog)} scents · ${displayName(partners.eagle)} marks`,
+          '📖 F1 Guide — taming & gear',
+        ] },
+        target: { x: 40, z: -60 },
       };
     }
     if (name === 'bear') {

@@ -15,7 +15,8 @@ function stepDust(dt){for(const d of dustPool){if(d.life<=0){d.sp.visible=false;
 d.life-=dt;const f=1-d.life/d.maxLife;d.sp.position.addScaledVector(d.vel,dt);d.vel.multiplyScalar(1-dt*0.9);d.vel.y+=0.55*dt;const size=2.6+f*10.5;d.sp.scale.set(size,size*0.72,1);d.sp.material.opacity=0.46*Math.sin(Math.min(1,f*1.15)*Math.PI);}}
 let dustSeed=4242;const dustRnd=()=>{dustSeed=(dustSeed*48271)%2147483647;return dustSeed/2147483647;};
 const chevrons=[];for(let i=0;i<12;i++){const ch=new THREE.Mesh(new THREE.ConeGeometry(2.2,5.5,4),new THREE.MeshBasicMaterial({color:0xf4c44e,transparent:true,opacity:0.85,fog:false}));ch.rotation.x=Math.PI/2;scene.add(ch);chevrons.push(ch);}
-const interactRing=new THREE.Mesh(new THREE.RingGeometry(9.5,11,48),new THREE.MeshBasicMaterial({color:0xf4c44e,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false,fog:false}));interactRing.rotation.x=-Math.PI/2;scene.add(interactRing);const keys={};let expansion=null,menu=null,split=null,weapons=null,weapons2=null,living=null,erasingSave=false;let camYaw=2.6,camPitch=0.34,camDist=26,camDistTarget=26,camLook=7,camHeight=3,camSide=0,dragging=false,lastX=0,lastY=0,lastDragAt=0;const camSmooth=new THREE.Vector3(0,-999,0);let showMap=false,showInv=false,toast='',toastUntil=0,simMs=0,phaseT=0,saveT=0;let title=!shot;const titleEl=document.getElementById('title');if(shot) titleEl.style.display='none';function startExpedition(){if(menu)menu.close();if(!title){if(menu)menu.startTutorial();return;}title=false;titleEl.style.display='none';if(menu){camera.fov=menu.options.fov;camera.updateProjectionMatrix();menu.startTutorial();}say('MERIDIAN VALE — report to the gate guards, surveyor',5200);}
+const interactRing=new THREE.Mesh(new THREE.RingGeometry(9.5,11,48),new THREE.MeshBasicMaterial({color:0xf4c44e,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false,fog:false}));interactRing.rotation.x=-Math.PI/2;scene.add(interactRing);const keys={};let expansion=null,menu=null,split=null,weapons=null,weapons2=null,living=null,erasingSave=false;let camYaw=0.10, // behind the spawn, looking north through the gate
+camPitch=0.34,camDist=26,camDistTarget=26,camLook=7,camHeight=3,camSide=0,dragging=false,lastX=0,lastY=0,lastDragAt=0;const camSmooth=new THREE.Vector3(0,-999,0);let showMap=false,showInv=false,toast='',toastUntil=0,simMs=0,phaseT=0,saveT=0;let title=!shot;const titleEl=document.getElementById('title');if(shot) titleEl.style.display='none';function startExpedition(){if(menu)menu.close();if(!title){if(menu)menu.startTutorial();return;}title=false;titleEl.style.display='none';if(menu){camera.fov=menu.options.fov;camera.updateProjectionMatrix();menu.startTutorial();}say('MERIDIAN VALE — gate guards ahead · F1 Field Guide',5600);}
 document.getElementById('start').addEventListener('click',startExpedition);addEventListener('keydown',e=>{
 if(e.code==='Tab')e.preventDefault();
 if(e.code==='F2'){e.preventDefault();if(!title)toggleSplit(e.shiftKey);return;}
@@ -66,6 +67,45 @@ addEventListener('blur',clearInput);
 addEventListener('pointercancel',()=>{dragging=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();saveGame();}});
 addEventListener('beforeunload',()=>saveGame());renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});addEventListener('pointerup',()=>{dragging=false;});addEventListener('pointermove',e=>{if(!dragging) return;const sens=menu?menu.options.sensitivity:1,invY=menu&&menu.options.invertY?-1:1;lastDragAt=performance.now();camYaw-=(e.clientX-lastX)*0.005*sens;camPitch=Math.max(0.04,Math.min(1.25,camPitch+(e.clientY-lastY)*0.004*sens*invY));lastX=e.clientX;lastY=e.clientY;});addEventListener('wheel',e=>{if(menu&&menu.isOpen())return;if(e.target&&e.target.closest&&e.target.closest('#game-menu'))return;camDistTarget=Math.max(4.5,Math.min(90,camDistTarget+e.deltaY*0.045));if(menu){menu.options.camDist=camDistTarget;menu.saveOptions();}});addEventListener('resize',()=>{if(!(split&&split.active)){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}renderer.setSize(innerWidth,innerHeight);sizeHud();if(split)split.layoutHud();});function litCount(){return HELIOSTATS.filter(s=>s.active).length;}
+
+// ---- touch controls (polish 2026-12-25): virtual joystick + action
+// buttons for coarse pointers. They drive the same key state / keydown
+// handlers as the keyboard, so riding, interacting and the guide behave
+// identically; camera orbit stays drag-on-canvas. Hidden in screenshot
+// staging, menus and panels. ?touch=1 forces it on for QA.
+const touchEl=document.createElement('div');
+touchEl.id='touch-controls';
+touchEl.style.cssText='position:fixed;inset:0;z-index:6;pointer-events:none;display:none;font-family:system-ui,sans-serif';
+touchEl.innerHTML=`
+<div id="tc-stick" style="position:absolute;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;background:rgba(11,15,26,.45);border:2px solid rgba(244,196,78,.75);pointer-events:auto;touch-action:none">
+<div id="tc-knob" style="position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(244,196,78,.85);border:2px solid #241a10"></div></div>
+<div style="position:absolute;right:18px;bottom:26px;display:grid;grid-template-columns:58px 58px;gap:10px;pointer-events:auto">
+<button data-key="KeyE" style="width:58px;height:58px;border-radius:50%;background:rgba(244,196,78,.92);border:2px solid #241a10;font:800 15px system-ui;color:#241a10;touch-action:none">E</button>
+<button data-key="Space" style="width:58px;height:58px;border-radius:50%;background:rgba(11,15,26,.55);border:2px solid rgba(244,196,78,.75);font:800 11px system-ui;color:#fff;touch-action:none">JUMP</button>
+<button data-key="KeyH" style="width:58px;height:58px;border-radius:50%;background:rgba(11,15,26,.55);border:2px solid rgba(244,196,78,.75);font:800 11px system-ui;color:#fff;touch-action:none">CALL</button>
+<button data-key="F1" style="width:58px;height:58px;border-radius:50%;background:rgba(11,15,26,.55);border:2px solid rgba(244,196,78,.75);font:800 11px system-ui;color:#fff;touch-action:none">GUIDE</button>
+</div>`;
+document.body.appendChild(touchEl);
+const touchWanted=params.has('touch')||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const pressKey=(code,down)=>{keys[code]=down;dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}));};
+touchEl.querySelectorAll('button[data-key]').forEach(btn=>{
+const code=btn.dataset.key;
+btn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pressKey(code,true);});
+const release=e=>{e.preventDefault();keys[code]=false;};
+btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('pointerleave',release);});
+{const stick=touchEl.querySelector('#tc-stick'),knob=touchEl.querySelector('#tc-knob');let stickId=null;
+const setStick=(dx,dy)=>{knob.style.transform=`translate(${dx*34}px,${dy*34}px)`;
+keys.KeyW=dy<-0.35;keys.KeyS=dy>0.35;keys.KeyA=dx<-0.35;keys.KeyD=dx>0.35;
+keys.ShiftLeft=Math.hypot(dx,dy)>0.92;};
+const endStick=()=>{stickId=null;setStick(0,0);keys.ShiftLeft=false;};
+stick.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();stickId=e.pointerId;try{stick.setPointerCapture(e.pointerId);}catch(_){}});
+stick.addEventListener('pointermove',e=>{if(e.pointerId!==stickId)return;const r=stick.getBoundingClientRect();
+let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}setStick(dx,dy);});
+stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);}
+function updateTouchVisibility(){const show=touchWanted&&!shot&&!title&&!(menu&&menu.isOpen())&&!journal.isOpen()&&!(expansion&&expansion.ui.isOpen());
+touchEl.style.display=show?'block':'none';}
+
 expansion=createExpansionHost({scene,player,keys,shot,params,say,gainXp,spendSol:spend,setPhase:(i,a)=>applyPhase(i,a),saveGame,getCamYaw:()=>camYaw});
 split=createSplitScreen({scene,renderer,camera,p1Pos:()=>player.state.pos});
 weapons=createWeaponSystem({scene,getPlayer:()=>player,getCamYaw:()=>camYaw,say,spendSol:spend,label:'P1'});
@@ -100,8 +140,25 @@ sideIndex=next;say(`SIDE TASK — ${SIDE_TASKS[next].name}: ${SIDE_TASKS[next].h
 function nearestVillage(){const s=player.state;let best=null,bd=12;for(const spot of village.spots){const d=Math.hypot(spot.x-s.pos.x,spot.z-s.pos.z);if(d<bd){bd=d;best={kind: 'spot',spot,dist:d};}}
 for(const npc of village.npcs){const wp=npc.mesh.getWorldPosition(new THREE.Vector3());const d=Math.hypot(wp.x-s.pos.x,wp.z-s.pos.z);if(d<bd){bd=d;best={kind: 'npc',npc,dist:d};}}
 return best;}
-function questView(){const stage=MAIN_QUEST.findIndex(([,done])=>!done());const lines=[stage<0?'★ Main mission complete'
-:`★ ${MAIN_QUEST[stage][0]}`];if(sideIndex>=0) lines.push(`◆ ${SIDE_TASKS[sideIndex].name}`);else if(sideDone.size<SIDE_TASKS.length) lines.push('◆ Side tasks: Vale quest board');else lines.push('✓ All side tasks complete');const s=player.state;return {title: 'ACTIVE QUESTS',wallet: `${s.sol} SOL`,lines};}
+let stageQuest=null,stageTarget=null;
+function questTarget(){if(stageTarget)return stageTarget;const s=player.state;
+const stage=MAIN_QUEST.findIndex(([,done])=>!done());
+if(stage===0)return{x:150,z:130,label:'Vale gate guards'};
+if(stage===1||stage===4){const n=HELIOSTATS.find(x=>!x.active);return n?{x:n.x,z:n.z,label:'heliostat'}:null;}
+if(stage===3)return{x:150,z:60,label:'farmers market'};
+return null;}
+function questView(){const s=player.state;
+if(stageQuest)return{title:stageQuest.title||'ACTIVE QUESTS',wallet:`${s.sol} SOL`,lines:stageQuest.lines};
+const stage=MAIN_QUEST.findIndex(([,done])=>!done());
+const t=questTarget();
+const dist=t?` · ${Math.round(Math.hypot(t.x-s.pos.x,t.z-s.pos.z))} m`:'';
+const lines=[stage<0?'★ Main mission complete':`★ ${MAIN_QUEST[stage][0]}${dist}`];
+if(sideIndex>=0)lines.push(`◆ ${SIDE_TASKS[sideIndex].name} · ${SIDE_TASKS[sideIndex].reward} SOL`);
+else if(stage===0)lines.push('◆ Courier board: Gate Report · 40 SOL');
+else if(sideDone.size<SIDE_TASKS.length)lines.push('◆ Side tasks: Vale quest board');
+else lines.push('✓ All side tasks complete');
+lines.push('📖 F1 · Field Guide — first day & mysteries');
+return{title:'ACTIVE QUESTS',wallet:`${s.sol} SOL`,lines};}
 function resolveInteraction(){
 const s=player.state;
 const expFound=expansion?expansion.interact():null;if(expFound&&expFound.dist<16)return expFound;
@@ -206,7 +263,7 @@ if(framing){setMode(player,framing.mode||'walk');s.pose=framing.pose||'stand';s.
 if(framing.pos){const fp=Array.isArray(framing.pos)?{x:framing.pos[0],z:framing.pos[1]}:framing.pos;s.pos.set(fp.x,0,fp.z);s.pos.y=framing.y??fp.y??heightAt(s.pos.x,s.pos.z);}
 if(framing.heading!=null)s.heading=framing.heading;s.vel.set(0,0,0);
 camYaw=framing.camYaw??camYaw;camPitch=framing.camPitch??0.18;camDist=camDistTarget=framing.camDist??16;camSmooth.set(0,-999,0);
-camLook=framing.camLook??3;camHeight=framing.camHeight??1.2;camSide=framing.camSide??0;
+camLook=framing.camLook??3;camHeight=framing.camHeight??1.2;camSide=framing.camSide??0;stageQuest=framing.quest||null;stageTarget=framing.target||null;
 camera.fov=framing.fov??54;applyPhase(framing.phase??1,false);setExpression(player,framing.expression||'warm');}
 if(stageName==='weapons'&&weapons){s.sol=9000;weapons.debug.grantLicence();weapons.buy('xbow-fine','pinewatch');weapons.buy('rev-pocket','riverlight');weapons.equip('rev-pocket');weapons.setAiming(false,camera);weapons.step(performance.now(),camera);}
 if(stageName==='scope'&&weapons){s.sol=9000;weapons.debug.grantLicence();weapons.buy('scope-hunter','pinewatch');weapons.equip('scope-hunter');s.stance='prone';s.pose='prone';s.hidden=true;weapons.setAiming(true,camera);weapons.cycleZoom(camera);weapons.step(performance.now(),camera);}
@@ -261,7 +318,7 @@ for(let i=0;i<26;i++)spawnDust(s.pos.clone().addScaledVector(back,i*1.15),back,0
 showMap=true;
 }
 camera.updateProjectionMatrix();toast='';toastUntil=0;}
-loadGame();if(shot>=1) stageShot(shot);const MODE_LABEL={walk: 'ON FOOT',glide: 'THERMAL GLIDER',rover: 'ROVER'};const MODE_HINT={walk: 'E interact · F1 guide · H partners · L legends · J journal',glide: 'WASD steer · SPACE climb · SHIFT dive',rover: 'WASD · SHIFT boost · M map · J journal',};let prev=performance.now(),elapsed=0;function frame(now){requestAnimationFrame(frame);const dt=shot?0:Math.max(0,Math.min(0.05,(now-prev)/1000));prev=now;elapsed=shot?12.5:elapsed+dt;simMs=shot?12500:simMs+dt*1000;const inputBlocked=title||journal.isOpen()||showInv||(expansion&&expansion.ui.isOpen())||(menu&&menu.isOpen());const input=inputBlocked?{forward:0,strafe:0,up:0,boost:false}:{forward:(keys.KeyW||(!split?.active&&keys.ArrowUp)?1:0)-(keys.KeyS||(!split?.active&&keys.ArrowDown)?1:0),strafe:(keys.KeyD||(!split?.active&&keys.ArrowRight)?1:0)-(keys.KeyA||(!split?.active&&keys.ArrowLeft)?1:0),up:keys.Space?1:0,boost:!!(keys.ShiftLeft||keys.ShiftRight)};const s=player.state;const movedByExpansion=!shot&&expansion&&expansion.moveOverride(dt,input,camYaw);
+loadGame();if(shot>=1) stageShot(shot);const MODE_LABEL={walk: 'ON FOOT',glide: 'THERMAL GLIDER',rover: 'ROVER'};const MODE_HINT={walk: 'E interact · F1 guide · H partners',glide: 'WASD steer · SPACE climb · SHIFT dive',rover: 'WASD · SHIFT boost · M map · J journal',};let prev=performance.now(),elapsed=0;function frame(now){requestAnimationFrame(frame);const dt=shot?0:Math.max(0,Math.min(0.05,(now-prev)/1000));prev=now;elapsed=shot?12.5:elapsed+dt;simMs=shot?12500:simMs+dt*1000;const inputBlocked=title||journal.isOpen()||showInv||(expansion&&expansion.ui.isOpen())||(menu&&menu.isOpen());const input=inputBlocked?{forward:0,strafe:0,up:0,boost:false}:{forward:(keys.KeyW||(!split?.active&&keys.ArrowUp)?1:0)-(keys.KeyS||(!split?.active&&keys.ArrowDown)?1:0),strafe:(keys.KeyD||(!split?.active&&keys.ArrowRight)?1:0)-(keys.KeyA||(!split?.active&&keys.ArrowLeft)?1:0),up:keys.Space?1:0,boost:!!(keys.ShiftLeft||keys.ShiftRight)};const s=player.state;const movedByExpansion=!shot&&expansion&&expansion.moveOverride(dt,input,camYaw);
 if(movedByExpansion){const rig=player.rigs[s.mode];rig.position.copy(s.pos);rig.rotation.set(0,s.heading,0);
 const hum=rig.userData.humanoid;if(hum)applyPose(hum,(s.pose==='sit'||s.pose==='ride')?'sitCamp':'idle',elapsed);}
 else if(!shot) stepPlayer(player,input,camYaw,dt);else stepPlayer(player,{forward:0,strafe:0,up:0,boost:false},camYaw,0.001);
@@ -298,8 +355,8 @@ ch.visible=true;const f=(i+1)/(chevrons.length+1);const x=s.pos.x+(routeTarget.x
 {const groundY=s.mode==='glide'?heightAt(s.pos.x,s.pos.z):s.pos.y;const alt=Math.max(0,s.pos.y-groundY);const br=s.mode==='rover'?3.1:s.mode==='glide'?2.2+alt*0.03:1.05;contactBlob.position.set(s.pos.x,groundY+0.07,s.pos.z);contactBlob.scale.set(br,br*0.74,1);contactBlob.material.opacity=Math.max(0.07,0.32-alt*0.0022);contactBlob.rotation.z=-s.heading;}
 if(title){//title-screen orbit over Meridian Vale
 const a=elapsed*0.07;camera.position.set(150+Math.sin(a)*168,82+Math.sin(elapsed*0.11)*12,60+Math.cos(a)*168);camera.lookAt(105,28,78);}
-if(!title) journal.step(dt,s);if(split&&split.active&&!title)split.render();else renderer.render(scene,camera);const {site,dist}=nearestSite();const next=HELIOSTATS.find(x=>!x.active);if(title) hctx.clearRect(0,0,innerWidth,innerHeight);else drawHud(hctx,innerWidth,innerHeight,{pos:s.pos,heading:s.heading,camYaw,objective:(expansion&&expansion.objective())||(awake?'The Ring burns over Kaldur':`Light the heliostats — ${litCount()} / 5`),subObjective:(expansion?expansion.statusLine()+' · ':'')+(awake?'Free roam: five villages, one meridian'
-:next?`Next: ${biomeAt(next.x, next.z).name} · ${Math.round(Math.hypot(next.x - s.pos.x, next.z - s.pos.z))} m`:''),biome:biomeAt(s.pos.x,s.pos.z).name,modeLabel:MODE_LABEL[s.mode],modeHint:MODE_HINT[s.mode],metric:s.mode==='glide'?`ALT ${Math.round(s.pos.y)} m`
+if(!title) journal.step(dt,s);if(split&&split.active&&!title)split.render();else renderer.render(scene,camera);const {site,dist}=nearestSite();const next=HELIOSTATS.find(x=>!x.active);updateTouchVisibility();if(title) hctx.clearRect(0,0,innerWidth,innerHeight);else drawHud(hctx,innerWidth,innerHeight,{pos:s.pos,heading:s.heading,camYaw,objective:(expansion&&expansion.objective())||(awake?'The Ring burns over Kaldur':`Light the heliostats — ${litCount()} / 5`),subObjective:(expansion?expansion.statusLine().split(' · ').slice(0,2).join(' · '):'')+(awake?' · Free roam: five villages'
+:next?` · Next heliostat ${Math.round(Math.hypot(next.x - s.pos.x, next.z - s.pos.z))} m`:''),biome:biomeAt(s.pos.x,s.pos.z).name,target:questTarget(),modeLabel:(expansion&&expansion.debug&&expansion.debug.partners&&expansion.debug.partners.riding)?`RIDING ${(expansion.debug.partners.names.horse||'HORSE').toUpperCase()}`:MODE_LABEL[s.mode],modeHint:(expansion&&expansion.debug&&expansion.debug.partners&&expansion.debug.partners.riding)?'WASD · SHIFT gallop · E dismount':MODE_HINT[s.mode],metric:s.mode==='glide'?`ALT ${Math.round(s.pos.y)} m`
 :s.mode==='rover'?`${Math.round(Math.hypot(s.vel.x, s.vel.z) * 3.6)} km/h`
 :`ELEV ${Math.round(s.pos.y)} m`,prompt:(()=>{const found=resolveInteraction();if(found)return found.label;if(nearCamp())return 'F cook stew · T sleep · C pack camp';if(s.pose==='bow')return 'Q — loose the sun-arrow';return '';})(),faceCanvas,expression:s.expression,statusLine: `${PHASES[phaseIndex].name} · venison ${s.venison} · antlers ${s.antlers}`
 +` · arrows ${s.arrows}`+(s.buff>0?` · BUFF ${Math.ceil(s.buff)}s`:'')+(s.hidden?' · HIDDEN':''),toast:simMs<toastUntil?toast:'',quest:questView(),showInv,rpg: {hp:s.hp,stamina:s.stamina,xp:s.xp,lvl:s.lvl,slot:s.slot,slots: [['🏹','Bow'],['🍺','Ale'],['🍖','Meat'],['🗺','Map']],inv: [['🏹','Sun-Bow',1],['➶','Arrows',s.arrows],['🍖','Venison',s.venison],['🦌','Antlers',s.antlers],['🍺','Golden Ale',flags.beerBard?1:0],['🛏','Inn Key',flags.sleptInn?1:0],['🪙','SOL',s.sol],['🗺','Survey Map',1],['⛺','Camp Kit',1],['🔭','Monocular',1],['🌿','Herbs',s.herbs],['⚒','Smith Mark',s.bowUpgraded?1:0],['🥩','Meat',expansion?expansion.store.goods.meat||0:0],['🧶','Hides',expansion?expansion.store.goods.hides||0:0],['🐟','Fish',expansion?expansion.store.goods.fish||0:0],['🌾','Crops',expansion?expansion.store.goods.crop||0:0],['🪙','Bar Tokens',expansion&&expansion.store.tavern?expansion.store.tavern.tokens||0:0]]},showMap,});}

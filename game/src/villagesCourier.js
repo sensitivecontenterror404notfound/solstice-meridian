@@ -1199,7 +1199,7 @@ export function createVillagesCourier(ctx) {
     const a = C.active; if (!a) return '';
     const dest = byId(a.to), p = playerPos();
     const d = Math.round(dist2(p.x, p.z, dest.board[0], dest.board[1]));
-    let s = `Courier: deliver ${a.cargo} to ${dest.name} notice board — ${d} m`;
+    let s = `Courier: deliver ${a.cargo} to ${dest.name} — ${d} m · about ${a.payPreview} SOL`;
     if (a.type === 'fragile') s += ` · condition ${Math.max(20, 100 - Math.round((a.damage || 0) * 2))}%`;
     if (a.deadlineAbs) {
       const left = a.deadlineAbs - absMinutes();

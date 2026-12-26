@@ -775,6 +775,10 @@ export function createRiverRanch(ctx) {
   ropeGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3));
   const rope = new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({ color: 0xd9b878, transparent: true, opacity: 0.9 }));
   rope.visible = false; rope.frustumCulled = false; group.add(rope);
+  // A real tube so the lasso rope reads at screenshot distance (a 1px
+  // line vanished against the grass).
+  const ropeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), std(0xe8cc8f, 0.9));
+  ropeTube.visible = false; ropeTube.frustumCulled = false; group.add(ropeTube);
 
   // --- gameplay state ---------------------------------------------------------
   const fish = { phase: 'idle', spot: null, t: 0, biteAt: 0, window: 0, progress: 0,
@@ -1296,6 +1300,7 @@ export function createRiverRanch(ctx) {
         }
       }
     }
+    if (!lasso.visible) ropeTube.visible = false;
     if (lasso.visible) {
       const bp = heroBuffalo.g.position;
       const pulse = tame.phase === 'cue' ? 1 + Math.sin(t * 16) * 0.1 : 1 + Math.sin(t * 3) * 0.05;
@@ -1306,6 +1311,13 @@ export function createRiverRanch(ctx) {
       arr[0] = P.pos.x; arr[1] = P.pos.y + 1.5; arr[2] = P.pos.z;
       arr[3] = lasso.position.x; arr[4] = lasso.position.y; arr[5] = lasso.position.z;
       ropeGeo.attributes.position.needsUpdate = true;
+      const _a = new THREE.Vector3(arr[0], arr[1], arr[2]);
+      const _b = new THREE.Vector3(arr[3], arr[4], arr[5]);
+      const _d = _b.clone().sub(_a); const _len = Math.max(0.01, _d.length());
+      ropeTube.visible = rope.visible;
+      ropeTube.position.copy(_a).addScaledVector(_d, 0.5);
+      ropeTube.scale.set(1, _len, 1);
+      ropeTube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _d.normalize());
     }
   }
 
@@ -1314,14 +1326,22 @@ export function createRiverRanch(ctx) {
     if (name === 'buffalo') {
       // cowboy frame: player at the open gate, hero buffalo alert in the corral,
       // cattle + crop field behind; lasso rope already in the air
-      heroBuffalo.g.position.set(431, heightAt(431, -252), -252);
-      heroBuffalo.heading = Math.atan2(424 - 431, -240 + 252);
+      heroBuffalo.g.position.set(426, heightAt(426, -252), -252);
+      heroBuffalo.heading = Math.atan2(418 - 426, -240 + 252);
       heroBuffalo.head.rotation.x = -0.12;
       tame.staged = true; tame.active = false; tame.phase = 'cue'; tame.round = 1;
       lasso.visible = true; rope.visible = true;
-      objective('Tame the buffalo — press E on NOW (round 2 of 3)', 20000);
-      return { pos: [427, -244], heading: Math.atan2(431 - 427, -252 + 244),
-        camYaw: Math.atan2(431 - 427, -252 + 244) + Math.PI - 0.4, camPitch: 0.16, camDist: 11.5, objective: 'Tame the buffalo — lasso ready, round 2 of 3' };
+      objective('Tame the white-blazed buffalo — round 2 of 3', 20000);
+      return { pos: [420, -243], heading: Math.atan2(426 - 420, -252 + 243),
+        camYaw: Math.atan2(426 - 420, -252 + 243) + Math.PI - 0.42, camPitch: 0.13, camDist: 10.5,
+        camLook: 2.8, camSide: -1.4,
+        objective: 'Tame the white-blazed buffalo — round 2 of 3',
+        quest: { title: 'RANCH WORK', lines: [
+          '★ Lasso timing — E on the NOW cue',
+          '◆ Name it — follows or stays (E)',
+          '📖 F1 Guide — partners & ranching',
+        ] },
+        target: { x: 426, z: -252 } };
     }
     if (name === 'fishing') {
       const spot = SPOTS[1]; // Stillwater Bend, golden water

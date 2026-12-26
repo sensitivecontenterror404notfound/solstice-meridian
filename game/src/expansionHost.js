@@ -324,7 +324,7 @@ export function createExpansionHost(deps) {
         sheriff: 'missions', rescue: 'missions', estate: 'safehouses',
         safehouse: 'safehouses', camp: 'backpack', gear: 'gear',
         home: 'home', dining: 'restaurants', forage: 'foraging',
-        yard: 'chickens', pigs: 'pigs', plaza: 'cats', market: 'towns' }[name];
+        yard: 'chickens', pigs: 'pigs', plaza: 'cats', market: 'partners' }[name];
       const ordered = owner && modules[owner]
         ? [modules[owner], ...moduleList.filter(m => m !== modules[owner])]
         : moduleList;
